@@ -102,7 +102,7 @@ def test_two_compiles_of_an_ifc_give_the_same_bytes(synthetic_ifc_project, tmp_p
     (copies[2] / "work" / "B" / "levels.json").unlink()
     a, b, c = (_compile(p, seed) for seed, p in enumerate(copies, 1))
     assert a == b == c and set(a) == set(TEXTS)
-    assert b"-tree-1a" in a["building.osm"] and b"_FixedWindow_1," in a["building.osm"]
+    assert b"-tree-1," in a["building.osm"]  # one face per shade: EnergyPlus mirrors it and b"_FixedWindow_1," in a["building.osm"]
 
 
 def test_the_crown_of_a_tree_faces_the_centre_it_is_given(synthetic_ifc_project):

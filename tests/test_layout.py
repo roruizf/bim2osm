@@ -154,5 +154,9 @@ def test_project_skill_is_installed():
 
     repo = Path(__file__).resolve().parents[1]
     link = repo / ".claude" / "skills" / "bim2osm"
+    if not (repo / ".claude").exists():
+        import pytest
+
+        pytest.skip("no .claude/ in this checkout (the public repository): ./install.sh --link makes the link")
     assert link.is_symlink() and link.resolve() == (repo / "skills" / "bim2osm").resolve()
     assert (link / "SKILL.md").read_text().startswith("---\nname: bim2osm\n")

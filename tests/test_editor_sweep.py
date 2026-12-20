@@ -113,13 +113,13 @@ def test_outline_start_takes_the_verticals_of_the_programme(tmp_path):
     lift = [[8, 2], [9.68, 2], [9.68, 3.65], [8.6, 3.65], [8.6, 3.6], [8, 3.6]]  # a 5 cm wall jog
     recs = outline_start(dxf, env, "N01", [("R-N01-01 Stair", stair), ("R-N01-14 Lift", lift)])
     v = {z["source"]: z for z in recs if z["fixed"]}
-    assert set(v) == {"vertical (F1.1 R-N01-01 Stair)", "vertical (F1.1 R-N01-14 Lift)"}
-    assert len(v["vertical (F1.1 R-N01-14 Lift)"]["polygon"]) == 4  # jog removed: a clean rectangle
-    assert all(abs(c * 1000 - round(c * 1000)) < 1e-6 for p in v["vertical (F1.1 R-N01-01 Stair)"]["polygon"] for c in p)
+    assert set(v) == {"vertical (phase 2 R-N01-01 Stair)", "vertical (phase 2 R-N01-14 Lift)"}
+    assert len(v["vertical (phase 2 R-N01-14 Lift)"]["polygon"]) == 4  # jog removed: a clean rectangle
+    assert all(abs(c * 1000 - round(c * 1000)) < 1e-6 for p in v["vertical (phase 2 R-N01-01 Stair)"]["polygon"] for c in p)
     plate = next(z for z in recs if not z["fixed"])
     assert abs(sum(room_polygon(z).area for z in recs) - 200.0) < 0.01 and room_polygon(plate).area < 200
     only_b = outline_start(dxf, env, "N01")
-    assert [z["source"] for z in only_b if z["fixed"]] == ["vertical (stage B)"]
+    assert [z["source"] for z in only_b if z["fixed"]] == ["vertical (energy schema)"]
 
 
 def test_vertical_ring_edit_replays_the_same_after_later_approvals(synthetic_ifc_project, tmp_path):
