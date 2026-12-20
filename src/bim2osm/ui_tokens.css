@@ -1,0 +1,13 @@
+/* One look: the colours and the controls of every page of bim2osm (the editor of phases 3 and 4, the review pages, the 3D pages). Each page
+   puts this before its own style (bim2osm.ui_style.css); a colour or a control is changed here, for all of them. */
+:root{--ink:#1d282e;--mid:#5c6a72;--low:#8b979e;--line:#dde2e4;--line2:#edf0f1;--soft:#f3f5f5;--panel:#fff;--stage:#f6f7f5;--acc:#14566a;
+--acc-soft:#e3eef1;--acc-dark:#0e4353;--sel:#d4006a;--sel-bg:#fbe8f1;--warn:#b34700;--warn-bg:#fdf1e7;--bad:#c4161c;--ok:#2c6e49}
+*{box-sizing:border-box}
+body{font:13px/1.4 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--stage)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:3px 9px}
+button:hover{border-color:#b4bfc4;background:var(--soft)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button:disabled{opacity:.4}
+.main{background:var(--acc);border-color:var(--acc);color:#fff;padding:5px 12px;font-weight:600;white-space:nowrap}
+.main:hover:not(:disabled){background:var(--acc-dark);border-color:var(--acc-dark)}

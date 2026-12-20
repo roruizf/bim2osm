@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the review-page parity tests read an older commit
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check src tests scripts
+      - name: Fast tests
+        run: uv run pytest -q -m "not energyplus and not slow and not realdata"
+      - name: CLI reference is up to date
+        run: |
+          uv run python scripts/docs_cli_reference.py
+          git diff --exit-code docs/reference/cli.md
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build the site
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: |
+          uv venv --python 3.12 .venv-docs
+          uv pip install --python .venv-docs/bin/python -r requirements-docs.txt
+          .venv-docs/bin/mkdocs build --strict
+      - name: Keep the site for GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  pages:
+    # the documentation site at https://roruizf.github.io/bim2osm/, from main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: docs
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

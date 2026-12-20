@@ -1,0 +1,25 @@
+# One list per kind. IDs: two digits, numbered per project. Fields exactly as below.
+# phase: the workflow phase number (1-6). retake_at: "phase <n>", scenario or never.
+# treatment (phases.md §5): A internal assumption, B proposal to validate, C temporary bypass until retake_at, D information mandatory.
+gaps:
+  - {id: G-01, missing: "", covered_by: H-01, confirm_with: "", treatment: A|B|C|D, phase: 2, status: open}   # plain language
+hypotheses:
+  - {id: H-01, value: "", why: "", fallback: "<phases.md fallback used>", confirm_with: "", affects: [R-N00-01], provenance: inferred, treatment: A|B|C|D, mitigation: "", retake_at: phase 5|scenario|never, phase: 2, status: open}
+decisions:
+  - {id: D-01, decision: "", options_considered: [], by: modeller|default, why: "", phase: 2, status: open}
+questions:
+  - id: Q-01
+    title: ""
+    why_we_ask: ""        # what the answer changes in the model, in the modeller's language
+    context: ""
+    options:
+      - {key: A, label: "", consequence: ""}
+      - {key: B, label: "", consequence: ""}
+    recommended: A
+    affects: [R-N00-01]
+    phase: 2
+    status: open
+simplifications:          # phase 2: proposed catalogue entries; phases 3-5: applied ones as S<nn>@<target>
+  - {id: S03, applied_as: null, serves: [CH5, CV4], limit: "", measured: null, why_here: "", retake_at: null, status: proposed}
+carry:                    # what a later phase must do; the text goes in `note`
+  - {id: C-01, note: "", applies_at: phase 4}

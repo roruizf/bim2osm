@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{model3d}}</title>
+<style>/*CSS*/</style></head><body>
+<header><span class="t" id="ttl"></span><span class="s" id="sub"></span><span class="sp"></span>
+<div id="sw"><input id="q" type="search" placeholder="{{searchPh}}" autocomplete="off" aria-label="{{search}}"><div id="res"></div></div>
+<button class="main" id="export">{{export}}</button></header>
+<aside id="left">
+<section id="legsec"><h4><span>{{colourBy}}</span><button id="legall" disabled>{{showAll}}</button></h4><select id="mode" aria-label="{{colourBy}}"></select><input id="lq" type="search" placeholder="{{filterLegend}}" aria-label="{{filterLegend}}"><div class="lh"><span></span><span></span><span id="lh1"></span><span id="lh2"></span><span></span></div><div id="leg"></div></section>
+<section><h4><span>{{storeys}}</span><button id="stall">{{allStoreys}} <kbd>0</kbd></button></h4><div id="sts"></div></section>
+<section><h4>{{layers}}</h4><div class="chips" id="lay"></div></section>
+<section id="cuts"><h4><span>{{seeInside}}</span><button id="cutreset">{{reset}}</button></h4></section>
+</aside>
+<main id="stage"><div class="bar" id="views"></div><div id="banner"><span></span><button data-b="back">{{backLow}}</button><button data-b="all">{{wholeModel}}</button></div>
+<svg id="rose" viewBox="-52 -52 104 104" aria-label="{{trueNorth}}"></svg><div id="pin"></div>
+<div class="foot"><div id="cnt"></div><div id="keys"><span class="w">{{keys.mouse}} · </span><kbd>Esc</kbd> {{keys.esc}} <kbd>F</kbd> {{keys.fit}} <kbd>1</kbd>–<kbd id="kN">6</kbd> {{keys.storey}} <kbd>0</kbd> {{keys.all}}</div></div></main>
+<aside id="right"><div class="tabs"><button data-t="card">{{tab.card}}</button><button data-t="todo">{{tab.todo}}</button><button data-t="marks">{{tab.marks}}</button></div>
+<div class="tab" id="card"></div><div class="tab" id="todo"></div><div class="tab" id="marks"></div></aside>
+<script id="strings" type="application/json">/*STR*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*THREE*/</script>
+<script>
+/*APP*/
+</script></body></html>

@@ -1,0 +1,17 @@
+# Project card (phase 1 · Open the project). Every field carries its provenance: declared | read | default (see concepts.md).
+identity:   {name: "", client: null, reference_code: "", provenance: declared}
+location:   {description: "", lat: null, lon: null, provenance: declared}
+use:        {value: null, provenance: null}          # null + H-nn if not declared nor read
+purpose:    {value: null, provenance: null}          # default: "generic geometry baseline" (D-nn)
+boundary:   {value: null, provenance: null}          # default: "whole building" (D-nn)
+sources:                                             # closed list
+  - {path: "00-inputs/ifc/<file>.ifc", sha256: "", kind: "architectural model", provenance: declared}   # several models: candidates: [{file, used, why}] here
+  - {path: "00-inputs/weather/<file>.epw", sha256: "", kind: "weather file"}
+authorised_references: []                            # [{path: "", allowed_for: "names only"}]
+report_language: {value: English, provenance: default}
+standards: {assessment: null, appendix_g: null, floor_area_definition: null, conditioning_rule: null, climate_zone: null}  # null = Unknown; climate_zone: "6A (read: <document>)"
+activation: {room_to_space: false, openings_shading: true, zones: false}   # phases.md §6; `approve 1` writes it in project.json
+# derivation: only for public or derived projects
+# derivation: {source_model: "", authors: [], year: null, stage: "", built: null, licence: "", attribution: "",
+#              real: [], invented: [], site_transfer: ""}
+notes: []

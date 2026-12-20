@@ -1,0 +1,8 @@
+/* the final viewer: what could be better, inside "To check" */
+.gm{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--line)}
+.mk{display:flex;gap:6px;align-items:center;color:var(--mid);cursor:pointer;white-space:nowrap}.mk input{margin:0;accent-color:var(--acc)}
+#better summary,#info summary{padding:10px 14px 6px;font-weight:600;cursor:pointer;position:sticky;top:0;background:#fff;z-index:1}
+#better .mcf,#info .mcf{border-top:0;padding-top:0}
+.rc{padding:2px 14px 6px}
+.g.st_{position:static}
+.gm .lk,.mk{font-size:12px;white-space:nowrap}

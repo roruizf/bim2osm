@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 780 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="phases-title phases-desc">
+<title id="phases-title">The bim2osm workflow</title>
+<desc id="phases-desc">Six phases in three groups (Prepare, Build the geometry, Deliver), from opening the project to the delivered OpenStudio model; the modeller approves each phase before the next starts.</desc>
+<defs>
+<marker id="phases-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#55555A"/></marker>
+<marker id="phases-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9A6A1E"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<!-- connectors -->
+<line x1="371" y1="120" x2="371" y2="150" stroke="#55555A" stroke-width="1.2" marker-end="url(#phases-arrow)"/>
+<line x1="371" y1="208" x2="371" y2="238" stroke="#55555A" stroke-width="1.2" marker-end="url(#phases-arrow)"/>
+<line x1="371" y1="296" x2="371" y2="326" stroke="#55555A" stroke-width="1.2" marker-end="url(#phases-arrow)"/>
+<line x1="371" y1="384" x2="371" y2="414" stroke="#55555A" stroke-width="1.2" marker-end="url(#phases-arrow)"/>
+<line x1="371" y1="472" x2="371" y2="502" stroke="#9A6A1E" stroke-width="1.2" marker-end="url(#phases-arrow-accent)"/>
+<line x1="546" y1="92" x2="576" y2="92" stroke="#55555A" stroke-width="1.2"/>
+<line x1="546" y1="180" x2="576" y2="180" stroke="#55555A" stroke-width="1.2"/>
+<line x1="546" y1="268" x2="576" y2="268" stroke="#55555A" stroke-width="1.2"/>
+<line x1="546" y1="356" x2="576" y2="356" stroke="#55555A" stroke-width="1.2"/>
+<line x1="546" y1="444" x2="576" y2="444" stroke="#55555A" stroke-width="1.2"/>
+<line x1="546" y1="532" x2="576" y2="532" stroke="#55555A" stroke-width="1.2"/>
+<!-- nodes -->
+<text x="24" y="36" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#77777B">GROUP</text>
+<text x="196" y="36" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#77777B">PHASE · WHAT IT PRODUCES</text>
+<text x="576" y="36" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#77777B">APPROVAL · YOU DECIDE IN</text>
+<rect x="196" y="64" width="350" height="56" rx="4" fill="#ffffff"/>
+<rect x="196" y="64" width="350" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<rect x="204" y="72" width="17" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="212.5" y="84" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#55555A">1</text>
+<text x="371.0" y="96" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Open the project</text>
+<text x="371.0" y="114" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">card · building dossier</text>
+<polygon points="584,84 592,92 584,100 576,92" fill="#ffffff" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="600" y="96" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.02em" fill="#55555A">review page</text>
+<rect x="196" y="152" width="350" height="56" rx="4" fill="#ffffff"/>
+<rect x="196" y="152" width="350" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<rect x="204" y="160" width="17" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="212.5" y="172" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#55555A">2</text>
+<text x="371.0" y="184" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Read the building</text>
+<text x="371.0" y="202" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">normalised plans · room programme</text>
+<polygon points="584,172 592,180 584,188 576,180" fill="#ffffff" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="600" y="184" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.02em" fill="#55555A">review page</text>
+<rect x="196" y="240" width="350" height="56" rx="4" fill="#ffffff"/>
+<rect x="196" y="240" width="350" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<rect x="204" y="248" width="17" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="212.5" y="260" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#55555A">3</text>
+<text x="371.0" y="272" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Fix outlines and verticals</text>
+<text x="371.0" y="290" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">outline per storey · stacks</text>
+<polygon points="584,260 592,268 584,276 576,268" fill="#ffffff" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="600" y="272" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.02em" fill="#55555A">editor, tab 1</text>
+<rect x="196" y="328" width="350" height="56" rx="4" fill="#ffffff"/>
+<rect x="196" y="328" width="350" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<rect x="204" y="336" width="17" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="212.5" y="348" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#55555A">4</text>
+<text x="371.0" y="360" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Draw the rooms</text>
+<text x="371.0" y="378" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">one polygon per room</text>
+<polygon points="584,348 592,356 584,364 576,356" fill="#ffffff" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="600" y="360" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.02em" fill="#55555A">editor, tab 2</text>
+<rect x="196" y="416" width="350" height="56" rx="4" fill="#ffffff"/>
+<rect x="196" y="416" width="350" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<rect x="204" y="424" width="17" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="212.5" y="436" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#55555A">5</text>
+<text x="371.0" y="448" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Define openings, shading and zones</text>
+<text x="371.0" y="466" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">windows · shades · zones</text>
+<polygon points="584,436 592,444 584,452 576,444" fill="#ffffff" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="600" y="448" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.02em" fill="#55555A">review page · 3D</text>
+<rect x="196" y="504" width="350" height="56" rx="4" fill="#ffffff"/>
+<rect x="196" y="504" width="350" height="56" rx="4" fill="#F7F1E6" stroke="#9A6A1E" stroke-width="1.4"/>
+<rect x="204" y="512" width="17" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="212.5" y="524" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#9A6A1E">6</text>
+<text x="371.0" y="536" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Compile, audit and deliver</text>
+<text x="371.0" y="554" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">OSM · audit G1–G11 · package</text>
+<polygon points="584,524 592,532 584,540 576,532" fill="#ffffff" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="600" y="536" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.02em" fill="#55555A">review page · 3D</text>
+<line x1="172" y1="64" x2="172" y2="208" stroke="#77777B" stroke-width="1"/><line x1="168" y1="64" x2="172" y2="64" stroke="#77777B"/><line x1="168" y1="208" x2="172" y2="208" stroke="#77777B"/>
+<text x="156" y="134" text-anchor="end" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="650" letter-spacing="0" fill="#2A2A2D">Prepare</text>
+<text x="156" y="150" text-anchor="end" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="500" letter-spacing="0.08em" fill="#77777B">PHASES 1–2</text>
+<line x1="172" y1="240" x2="172" y2="472" stroke="#77777B" stroke-width="1"/><line x1="168" y1="240" x2="172" y2="240" stroke="#77777B"/><line x1="168" y1="472" x2="172" y2="472" stroke="#77777B"/>
+<text x="156" y="354" text-anchor="end" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="650" letter-spacing="0" fill="#2A2A2D">Build the geometry</text>
+<text x="156" y="370" text-anchor="end" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="500" letter-spacing="0.08em" fill="#77777B">PHASES 3–5</text>
+<line x1="172" y1="504" x2="172" y2="560" stroke="#77777B" stroke-width="1"/><line x1="168" y1="504" x2="172" y2="504" stroke="#77777B"/><line x1="168" y1="560" x2="172" y2="560" stroke="#77777B"/>
+<text x="156" y="530" text-anchor="end" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="650" letter-spacing="0" fill="#2A2A2D">Deliver</text>
+<text x="156" y="546" text-anchor="end" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="500" letter-spacing="0.08em" fill="#77777B">PHASE 6</text>
+<line x1="24" y1="624" x2="756" y2="624" stroke="#E7E7E3"/>
+<rect x="24" y="640" width="28" height="16" rx="3" fill="#FAFAFA" stroke="#2A2A2D"/>
+<text x="60" y="652" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.06em" fill="#55555A">PHASE</text>
+<rect x="119" y="640" width="28" height="16" rx="3" fill="#F7F1E6" stroke="#9A6A1E"/>
+<text x="155" y="652" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.06em" fill="#55555A">THE DELIVERABLE</text>
+<polygon points="298,640 306,648 298,656 290,648" fill="#ffffff" stroke="#2A2A2D"/>
+<text x="320" y="652" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.06em" fill="#55555A">APPROVAL BY THE MODELLER</text>
+<!-- labels -->
+
+</svg>

@@ -1,0 +1,6 @@
+id,display_name,name,description,storey,candidate_type,thermal_envelope,system,net_area_m2,useful_area_m2,source_file,page,x,y,unit,provenance,confidence,review
+# Only for a programme written by hand (no IFC); `bim2osm programme` writes its own.
+# storey = the project's own level name; id uses the code from ground (N00, N01, NS1).
+# source_file/page/x/y/unit = where the room is on the source: pixels (px) for images, PDF points (pt) for PDF, origin top-left; computed by code.
+# name = short room name; description = anything else; candidate_type from space-types.yaml; thermal_envelope = inside|outside; system = heated|cooled|ventilated|none|not_stated; provenance = read|measured|inferred (+ H-nn); confidence = high|medium|low; review = needed|none
+# Quote any field that contains a comma.

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bim2osm"
+version = "0.6.0"
+description = "From an IFC model to an EnergyPlus-clean OpenStudio geometry model, in six phases with every human decision recorded."
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "LICENSE-CONTENT", "NOTICE"]
+authors = [{ name = "Roberto Ruiz Flores" }]
+keywords = ["energy modelling", "OpenStudio", "EnergyPlus", "IFC", "BIM", "building geometry"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "dragonfly-core==1.77.28",
+    "dragonfly-energy==1.46.53",
+    "ezdxf==1.4.5",
+    "honeybee-energy==1.127.2",
+    "honeybee-openstudio==0.10.0",
+    "ifcopenshell==0.9.0.post1",
+    "numpy==2.5.4",
+    "openstudio==3.11.0",
+    "openpyxl==3.1.5",
+    "openstudio-toolkit",
+    "pillow==13.0.0",
+    "pymupdf==2.0",
+    "pyproj==3.8.0",
+    "pyyaml==6.0.3",
+    "shapely==2.2.0",
+]
+
+[project.urls]
+Documentation = "https://roruizf.github.io/bim2osm/"
+Source = "https://github.com/roruizf/bim2osm"
+Issues = "https://github.com/roruizf/bim2osm/issues"
+
+[project.scripts]
+bim2osm = "bim2osm.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "energyplus: runs a full EnergyPlus simulation through the openstudio CLI (slow)",
+    "realdata: needs confidential inputs under data/ (skipped when absent)",
+    "slow: drives the editor in a real browser (tests/e2e; optional group e2e, skipped without Playwright)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.uv.sources]
+openstudio-toolkit = { git = "https://github.com/roruizf/OpenStudio-Toolkit", tag = "v0.3.0" }
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.3",
+]
+e2e = [
+    "playwright>=1.65.2",
+]

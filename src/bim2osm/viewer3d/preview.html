@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<style>/*CSS*/</style></head><body>
+<script>/*FAIL*/</script>
+<aside id="left">
+<section id="legsec"><h4><span>{{colourBy}}</span><button id="legall" disabled>{{showAll}}</button></h4><select id="mode" aria-label="{{colourBy}}"></select><input id="lq" type="search" placeholder="{{filterLegend}}" aria-label="{{filterLegend}}"><div class="lh"><span></span><span></span><span id="lh1"></span><span id="lh2"></span><span></span></div><div id="leg"></div></section>
+<section><h4><span>{{storeys}}</span><button id="stall">{{allStoreys}} <kbd>0</kbd></button></h4><div id="sts"></div></section>
+<section><h4>{{layers}}</h4><div class="chips" id="lay"></div></section>
+<section id="cuts"><h4><span>{{seeInside}}</span><button id="cutreset">{{reset}}</button></h4></section>
+</aside>
+<main id="stage"><div class="bar" id="views"></div>
+<svg id="rose" viewBox="-52 -52 104 104" aria-label="{{trueNorth}}"></svg><div id="pin"></div>
+<div id="only">{{only}}</div>
+<div class="foot"><div id="cnt"></div><div id="keys"><span class="w">{{keys.mouse}} · </span><kbd>Esc</kbd> {{keys.esc}} <kbd>F</kbd> {{keys.fit}} <kbd>1</kbd>–<kbd>9</kbd> {{keys.storey}} <kbd>0</kbd> {{keys.all}} <kbd>N</kbd> <kbd>P</kbd> {{mc.keys}}</div></div></main>
+<aside id="right"><div id="card"></div><details id="approx"><summary>{{approx}}</summary><p>{{approx.1}}</p><p>{{approx.2}}</p></details></aside>
+<div hidden><input id="q"><div id="res"></div></div>
+<script id="strings" type="application/json">/*STR*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script src="/static/three.js"></script>
+<script>
+/*APP*/
+</script></body></html>

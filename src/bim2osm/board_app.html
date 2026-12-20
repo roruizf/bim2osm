@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title.rooms}}</title>
+<style>/*board_app.css*/</style>
+</head>
+<body>
+<script>/*page_fail.js*/</script>
+<header>
+  <h1>{{h1.rooms}}</h1>
+  <div class="stages" id="stages" hidden><button id="stage1"><span class="k">1</span>{{stage.outline}} <small>{{phase}} 3</small></button><button id="stage2"><span class="k">2</span>{{stage.rooms}} <small>{{phase}} 4</small></button><button id="stage3"><span class="k">3</span><span>{{stage.preview}}<span id="p3n"></span></span></button></div>
+  <div class="tabs" id="tabs"></div>
+  <span class="s" id="meta"></span>
+  <span class="sp"></span>
+  <button class="main" id="close21" hidden>{{close21}}</button>
+  <button class="sec" id="reopen21" hidden>{{reopen21}}</button>
+  <button class="main" id="close22" hidden>{{close22}}</button>
+  <button class="sec" id="export">{{export}}</button>
+</header>
+<div id="tools">
+  <div class="tg"><span class="cap">{{see}}</span>
+    <label class="toggle" id="t-above"><input type="checkbox" id="above"><span class="sw"></span><span id="above-l">{{above}}</span></label>
+    <label class="toggle" id="t-below"><input type="checkbox" id="below"><span class="sw below"></span><span id="below-l">{{below}}</span></label>
+    <label class="toggle"><input type="checkbox" id="showaxes" checked><span class="sw axes"></span>{{axes}}</label>
+    <label class="toggle" title="{{dims.tip}}"><input type="checkbox" id="showdims"> {{dims}}</label>
+    <label class="toggle" id="t-meas" title="{{measure.tip}}"><input type="checkbox" id="measure"> {{measure}}</label>
+  </div>
+  <div class="tg" id="drag"><span class="cap">{{drag}}</span>
+    <label class="toggle" id="t-env"><input type="checkbox" id="envlock"><span class="sw env"></span>{{envlock}}</label>
+    <label class="toggle" id="t-vert" title="{{vertedit.tip}}"><input type="checkbox" id="vertedit"><span class="sw vert"></span>{{vertedit}}</label>
+    <label class="toggle" id="t-here" title="{{onlyhere.tip}}"><input type="checkbox" id="onlyhere"> {{onlyhere}}</label>
+    <label class="toggle" id="t-free" title="{{freemove.tip}}"><input type="checkbox" id="freemove"> {{freemove}}</label>
+    <label class="toggle" id="t-line" title="{{linemode.tip}}"><input type="checkbox" id="linemode"><span class="sw line"></span>{{linemode}}</label>
+    <label class="toggle" id="t-air" title="{{airwall.tip}}"><input type="checkbox" id="airwall"><span class="sw air"></span>{{airwall}}</label>
+  </div>
+</div>
+<main id="stage">
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="lock" role="status"><span></span><button class="main"></button><button class="x" aria-label="{{close}}">×</button></div>
+  <div id="load"></div>
+  <div id="hint">{{loading}}</div>
+  <div id="tip"></div>
+  <div id="toast"></div>
+  <div id="coords"></div>
+  <div id="zoom"><button id="zin" title="{{zin}}">+</button><button id="zout" title="{{zout}}">−</button><button id="zfit" title="{{zfit}}">⤢</button></div>
+</main>
+<aside>
+  <div id="panel">
+    <details id="help" style="display:none"><summary>{{help.title}}</summary>
+      <p>{{help.0}}</p>
+      <ol>
+        <li>{{help.edge}}</li>
+        <li>{{help.corner}}</li>
+        <li>{{help.free}}</li>
+        <li>{{help.vert}}</li>
+        <li>{{help.compare}}</li>
+        <li>{{help.patio}}</li>
+        <li>{{help.copy}}</li>
+        <li>{{help.jog}}</li>
+        <li>{{help.split}}</li>
+        <li>{{help.add}}</li>
+        <li>{{help.dims}}</li>
+        <li>{{help.measure}}</li>
+        <li>{{help.review}}</li>
+        <li>{{help.approve}}</li>
+      </ol>
+      <p>{{help.end}}</p>
+    </details>
+    <section>
+      <h2>{{selected}}</h2>
+      <div class="chips" id="selchips"></div>
+    </section>
+    <section>
+      <div class="grp f22"><h2>{{grp.rooms}}</h2><div class="grid">
+        <button class="btn" data-act="merge">{{act.merge}}<small>{{act.merge.s}}</small></button>
+        <button class="btn" data-act="draw">{{act.draw}}<small>{{act.draw.s}}</small></button>
+        <button class="btn" data-act="delete">{{act.delete}}<small>{{act.delete.s}}</small></button>
+        <button class="btn" data-act="assign">{{act.assign}}<small>{{act.assign.s}}</small></button>
+        <button class="btn" data-act="jog">{{act.jog}}<small>{{act.jog.s}}</small></button>
+      </div></div>
+      <div class="grp f21"><h2>{{grp.outline}}</h2><div class="grid">
+        <button class="btn" data-act="envcopy">{{act.envcopy}}<small>{{act.envcopy.s}}</small></button>
+        <button class="btn" data-act="envalign">{{act.envalign}}<small>{{act.envalign.s}}</small></button>
+        <button class="btn" data-act="notch">{{act.notch}}<small>{{act.notch.s}}</small></button>
+      </div></div>
+      <div class="grp f21"><h2>{{grp.vert}}</h2><div class="grid">
+        <button class="btn" data-act="addvert">{{act.addvert}}<small>{{act.addvert.s}}</small></button>
+        <button class="btn" data-act="delvert">{{act.delvert}}<small>{{act.delvert.s}}</small></button>
+        <button class="btn" data-act="splitlift">{{act.splitlift}}<small>{{act.splitlift.s}}</small></button>
+        <button class="btn" data-act="vertlevels">{{act.vertlevels}}<small>{{act.vertlevels.s}}</small></button>
+      </div></div>
+      <div class="grp"><h2>{{grp.overlay}}</h2><div class="grid">
+        <button class="btn f22" data-act="stack">{{act.stack}}<small>{{act.stack.s}}</small></button>
+        <button class="btn" data-act="align">{{act.align}}<small>{{act.align.s}}</small></button>
+        <button class="btn f22" data-act="strips">{{act.strips}}<small>{{act.strips.s}}</small></button>
+        <button class="btn" data-act="outdoor">{{act.outdoor}}<small>{{act.outdoor.s}}</small></button>
+      </div></div>
+    </section>
+    <section id="compose">
+      <h2 id="ctitle"></h2>
+      <div id="cbody"></div>
+      <div class="row"><button class="btn primary" id="cok">{{apply}}</button><button class="btn" id="ccancel">{{cancel}}</button></div>
+    </section>
+    <section id="check">
+      <h2 id="checktitle">{{check.title}}</h2>
+      <div class="muted" style="margin-bottom:6px">{{check.help}}</div>
+      <div id="checklist"></div>
+      <div class="row"><button class="btn primary" id="apanyway">{{check.anyway}}</button><button class="btn" id="checkclose">{{close}}</button></div>
+    </section>
+    <section>
+      <h2>{{note}}</h2>
+      <textarea id="why" placeholder="{{note.ph}}"></textarea>
+      <div class="row" style="margin-bottom:0"><button class="btn" data-act="comment">{{act.comment}} <small style="display:inline">{{act.comment.s}}</small></button></div>
+    </section>
+    <div id="steps"></div>
+  </div>
+  <footer>
+    <button class="btn ic" id="undo" title="{{undo.tip}}" aria-label="{{undo}}">↶</button>
+    <button class="btn ic" id="redo" title="{{redo.tip}}" aria-label="{{redo}}">↷</button>
+    <span class="sp"></span>
+    <button class="btn" id="review" title="{{review.tip}}">{{review}}</button>
+    <button class="btn primary" id="approve">{{approve}}</button>
+  </footer>
+</aside>
+<div id="p3" hidden><iframe title="{{stage.preview}}"></iframe><div id="p3w"></div></div>
+<div id="dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h2 id="dlgt"></h2><div id="dlgb"></div><div id="dlgf"></div></div></div>
+<script>/*board_texts*/
+const fill = (s, p) => s.replace(/\{(\w+)\}/g, (m, n) => p && p[n] !== undefined ? p[n] : m);  // texts: ui_strings/editor/<lang>.json
+const tx = (k, p) => fill(T[k] ?? k, p), en = (k, p) => fill(EN[k] ?? k, p);  // in the language of the page; in English (what a session records)
+const ring = (env, act) => en("why.target", {what: en(env ? "why.env" : "why.vert"), act: en(act)});
+function trWhy(w, depth = 0, level = null) {  // the reason an edit recorded by itself (English; Spanish in sessions from before), in the language of the page; a note stays as written
+  if (!w || depth > 3) return w;  // a room in it ({name}: its session id on the step's storey) is shown by its label (nm)
+  for (const W of WHYS) { if (W["why.env"] === T["why.env"]) continue;
+    const m = w.match(/^([^:]+): (.+)$/); if (m && [W["why.env"], W["why.vert"]].includes(m[1])) return tx("why.target", {what: tx(m[1] === W["why.env"] ? "why.env" : "why.vert"), act: trWhy(m[2], depth + 1, level)});
+    for (const k in W) { if (k === "and" || k === "why.target") continue;
+      const names = [], r = w.match(new RegExp("^" + W[k].replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\w+)\}/g, (x, n) => { names.push(n); return "(.+)"; }) + "$"));
+      if (r) return tx(k, Object.fromEntries(names.map((n, i) => [n, (n === "name" || n === "room") && level ? nm(`${names.includes("level") ? r[names.indexOf("level") + 1] : level}_${r[i + 1]}`) : r[i + 1].split(W.and).map(x => trWhy(x, depth + 1, level)).join(tx("and"))]))); } }
+  return w; }
+const NS = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id), svg = $("svg");
+let ST = null;  // server state
+const S = {level: null, sel: [], mode: null, m: {}, show: {above: true, below: false}, view: {}, clicks: 0, hover: null, drag: null, sw: {}, mouse: null, busy: false, envEdit: false, lineMode: false, vertEdit: false};
+document.addEventListener("pointerdown", e => { S.clicks++; if (S.drag && !svg.contains(e.target)) { S.drag = null; tip(null); } }, true);  // pressed elsewhere: nothing is in hand
+
+// ---------- server
+async function api(path, body) {
+  if (S.stage && body === undefined) path += `${path.includes("?") ? "&" : "?"}stage=${S.stage}`; else if (S.stage) body = {...body, stage: S.stage};  // one page, two stages
+  const what = path.split("?")[0]; let r, j;
+  try { r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); } catch (e) { throw new Error(`${what}: ${e.message}`); }
+  try { j = await r.json(); } catch (e) { throw new Error(`${what}: HTTP ${r.status}`); }
+  if (j.error && (r.status >= 500 || (r.headers.get("X-Version") || PAGE_VERSION) !== PAGE_VERSION)) showFail(new Error(j.error), what);  // not a refusal: a failure, or a page of other code
+  if (j.error) throw Object.assign(new Error(j.error), {stale: !!j.stale}); return j;  // stale: an approval on a review of before
+}
+// One thing at a time: while a request that changes the plan is on its way (S.busy), what the modeller does waits in LATER, in
+// order, and is done on the plan that comes back; while the mouse holds something (S.drag), nothing else starts. So an edit
+// is never made on what is no longer there. Every answer comes in through `edit`, and only there is ST replaced.
+const LATER = [];
+async function edit(ask, orders) {  // ask(): the request; what it answers is the new plan. orders: it ends an order half given on the plan of before
+  if (S.busy) return toast(tx("later.busy"), true);
+  const plan = () => ST && cur() ? JSON.stringify([cur().rooms, cur().envelope]) : "", was = plan(); let j = null;
+  const slow = setTimeout(() => { $("hint").className = "mode"; $("hint").textContent = tx("later.wait"); }, 1000); S.busy = true;
+  try { j = await ask(); } catch (e) { toast(e.message + (forget() ? "\n" + tx("later.gone") : ""), true); }  // what was done on top of it is not
+  clearTimeout(slow); S.busy = false; if (j) take(j);
+  if (j && orders && S.mode && plan() !== was) { S.mode = null; S.m = {}; toast(tx("later.mode"), true); }
+  render(); flushLater(); }
+function forget() { const some = LATER.some(q => !q.e.idle); LATER.length = 0; if (S.drag) { S.drag = null; tip(null); } return some; }  // whether it was more than looking
+function take(j) { ST = keepAxes(j); if (!cur()) return;
+  S.sel = S.sel.filter(n => cur().rooms.some(r => r.name === n));
+  if (S.mouse && !S.preview) { const m = toM(cur(), svgPoint(S.mouse)); S.vtx = nearestVertex(m); S.hover = findHandle(m); } }  // what is under the pointer now
+function flushLater() {
+  while (LATER.length && !S.busy) { const i = S.drag ? LATER.findIndex(q => q.plan) : 0, q = LATER[i]; if (!q) return;  // a drag ends before an order starts
+    if (q.level !== S.level || q.stage !== S.stage || S.preview || !$("dlg").hidden) return dropLater();  // meant for another place
+    LATER.splice(i, 1); q.fn(q.e); } }
+function dropLater() { if (forget()) toast(tx("later.gone"), true); render(); }
+const kept = e => ({clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, button: e.button, buttons: e.buttons,
+  pointerId: e.pointerId, deltaY: e.deltaY, key: e.key, target: e.target, t: Date.now(), preventDefault() {}});
+const wait = (fn, e, plan) => { LATER.push({fn, e: kept(e), plan, level: S.level, stage: S.stage}); svg.style.cursor = "progress"; };
+const later = fn => e => { if (S.busy || LATER.length || S.drag) wait(fn, e, false); else fn(e); };  // an order: a button, a key
+const onPlan = fn => e => {  // the mouse on the plan
+  if (!S.busy && !LATER.some(q => q.plan)) { fn(e); if (!S.drag) flushLater(); return; }
+  if (e.type === "wheel") e.preventDefault();
+  if (e.type === "pointerdown" && e.button === 0 && !S.meas) { svg.setPointerCapture(e.pointerId); e.saw = ST ? findHandle(toM(cur(), svgPoint(e))) : null; }  // what it was pressed on
+  const hover = e.type === "pointermove" && !e.buttons, last = LATER[LATER.length - 1]; if (hover && last && last.e.hover) LATER.pop();  // only the last place
+  wait(fn, e, true); Object.assign(LATER[LATER.length - 1].e, {saw: e.saw, hover, idle: hover || e.type === "wheel" || e.type === "pointerleave"}); };
+async function step(ops, auto) {
+  const why = $("why").value.trim() || auto || "", level = S.level;
+  await edit(async () => { const j = await api("/api/step", {level, ops, why, clicks: S.clicks}); S.clicks = 0; $("why").value = "";
+    toast((j.log || []).map(ln => logLine(ln, level, j.labels)).join("\n") || tx("done")); return j; });
+}
+const keepAxes = j => { if (ST) j.levels.forEach(l => { if (!l.axes) l.axes = (ST.levels.find(o => o.name === l.name) || {}).axes; }); return j; };
+async function post(path, body) { await edit(() => api(path, body || {}), true); }
+let toastT = null;
+function toast(msg, err) { const t = $("toast"); t.textContent = msg; t.className = err ? "err" : ""; t.style.display = "block";
+  clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = "none"; }, err ? 7000 : 3500); }
+
+// ---------- geometry
+const cur = () => ST.levels.find(l => l.name === S.level), lvl = n => ST.levels.find(l => l.name === n);
+const short = n => n.includes("_") ? n.slice(n.indexOf("_") + 1) : n;
+const nm = n => (ST && ST.labels && ST.labels[n]) || short(n);  // what the modeller sees: the final code once integrated
+const snapTx = ([k, v]) => tx(k, v && v.room ? {...v, room: nm(`${v.level || S.level}_${v.room}`)} : v);  // snaps keep session ids (reasons)
+const logLine = (ln, level, labels, levels = ST.levels.map(l => l.name)) => {  // a line of the engine's log ("N02: ..." of a linked
+  // storey) with each room, full id (N01_R02) or short id (R02), as a whole token by its label; one without a label stays as it is
+  if (!labels || !Object.keys(labels).length) return ln;
+  const m = ln.match(/^([^\s:]+): /), lv = m && levels.includes(m[1]) ? m[1] : level;
+  return ln.replace(/(?<![\w.-])(?:([^\s_:;,()]+)_)?([RV]\d+[a-z0-9]*)(?![\w.-])/g, (t, pre, id) =>
+    pre !== undefined ? (levels.includes(pre) && labels[`${pre}_${id}`]) || t : labels[`${lv}_${id}`] || t); };
+// levels are listed bottom to top (project views): the one after is above, the one before is below
+function neighbour(side) { const l = cur();
+  if (l && side in l) return l[side] ? lvl(l[side]) : null;  // the server names the storey above/below (plates have none below)
+  const i = ST.levels.findIndex(q => q.name === S.level), j = side === "above" ? i + 1 : i - 1;
+  return ST.levels[j] || null; }
+function visibleOverlays() { return ["above", "below"].filter(sd => S.show[sd] && neighbour(sd)).map(sd => ({side: sd, l: neighbour(sd)})); }
+function refLevel() { const r = neighbour(S.m.side || "above"); return r ? r.name : null; }
+const toPt = (l, [x, y]) => [(x - l.dx) / l.k, -(y - l.dy) / l.k];
+const toM = (l, [px, py]) => [px * l.k + l.dx, -py * l.k + l.dy];
+const d = (l, poly, holes) => [poly, ...(holes || [])].map(r => "M" + r.map(p => toPt(l, p).map(v => v.toFixed(2)).join(",")).join("L") + "Z").join("");
+const r3 = v => Math.round(v * 1000) / 1000;
+function inside(pt, poly) { let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; }
+const inRoom = (pt, r) => inside(pt, r.polygon) && !(r.holes || []).some(h => inside(pt, h));
+function centroid(poly) { let a = 0, cx = 0, cy = 0;
+  for (let i = 0, n = poly.length; i < n; i++) { const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % n], f = x0 * y1 - x1 * y0; a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f; }
+  return Math.abs(a) < 1e-9 ? poly[0] : [cx / (3 * a), cy / (3 * a)]; }
+function labelPoint(r) { const c = centroid(r.polygon); if (inRoom(c, r)) return c;
+  const ys = r.polygon.map(p => p[1]), y = (Math.min(...ys) + Math.max(...ys)) / 2, xs = [];
+  for (let i = 0, n = r.polygon.length; i < n; i++) { const [x0, y0] = r.polygon[i], [x1, y1] = r.polygon[(i + 1) % n];
+    if ((y0 > y) !== (y1 > y)) xs.push(x0 + (y - y0) * (x1 - x0) / (y1 - y0)); }
+  xs.sort((a, b) => a - b); let best = c, w = -1;
+  for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > w) { w = xs[i + 1] - xs[i]; best = [(xs[i] + xs[i + 1]) / 2, y]; }
+  return best; }
+function edges(poly) { const out = [];  // axis-parallel edges: {axis, c, lo, hi}
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length];
+    if (Math.abs(a[1] - b[1]) < 1e-6) out.push({axis: "y", c: a[1], lo: Math.min(a[0], b[0]), hi: Math.max(a[0], b[0])});
+    else if (Math.abs(a[0] - b[0]) < 1e-6) out.push({axis: "x", c: a[0], lo: Math.min(a[1], b[1]), hi: Math.max(a[1], b[1])}); }
+  return out; }
+const ringsOf = r => [r.polygon, ...(r.holes || [])];
+
+// ---------- view
+const pxToPt = () => { const v = S.view[S.level]; return Math.max(v[2] / svg.clientWidth, v[3] / svg.clientHeight); };  // viewBox 'meet' scale
+function home(l) {  // the storey's outline with a margin: the plan as large as the window allows
+  const p = [l.envelope, ...(l.plates || []).map(q => q.polygon)].flat().map(q => toPt(l, q)), xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+  const m = 0.1 * Math.max(w, h); return [x0 - m, y0 - m, w + 2 * m, h + 2 * m]; }
+function fit() { S.view[S.level] = home(cur()); render(); }
+function applyView() { svg.setAttribute("viewBox", S.view[S.level].join(" ")); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+
+const BG = {};  // the plan of each storey: asked once, kept; while it is being drawn the rest of the page works
+function backdrop(name) {
+  if (!BG[name]) { BG[name] = {}; (async () => {
+    for (;;) { let r; try { r = await fetch(`/api/backdrop/${encodeURIComponent(name)}${S.stage ? "?stage=" + S.stage : ""}`); } catch (e) { delete BG[name]; return showFail(e, "/api/backdrop"); }
+      if (r.status === 202) { ST.loading = await r.json() || ST.loading; showLoading(); await new Promise(f => setTimeout(f, 600)); continue; }
+      if (!r.ok) return showFail(new Error(`HTTP ${r.status}`), "/api/backdrop");
+      BG[name].url = URL.createObjectURL(await r.blob()); showLoading(); render(); return; } })(); }
+  return BG[name].url; }
+let axesWait = false;
+async function loadAxes() {  // wall axes that were not ready with the state
+  if (axesWait || !ST.levels.some(l => !l.axes)) return; axesWait = true;
+  while (ST.levels.some(l => !l.axes)) { let j;
+    try { j = await api("/api/axes" + `?level=${encodeURIComponent(S.level)}`); } catch (e) { break; }
+    ST.loading = j.loading; let now = false;
+    ST.levels.forEach(l => { if (!l.axes && j.axes[l.name]) { l.axes = j.axes[l.name]; now = now || l.name === S.level; } });
+    showLoading(); if (now) render();
+    if (ST.levels.some(l => !l.axes)) await new Promise(f => setTimeout(f, 500)); }
+  axesWait = false; render(); }
+let following = false;
+async function followLoading() {  // the rest is prepared in the background: say so, without getting in the way
+  if (following) return; following = true;
+  while (ST && ST.loading) { showLoading(); await new Promise(f => setTimeout(f, 1500)); try { ST.loading = (await api("/api/loading")).loading; } catch (e) { break; } }
+  following = false; showLoading(); }
+function showLoading() { const g = ST && ST.loading, b = BG[S.level], mine = (b && !b.url) || (ST && !cur().axes);
+  $("load").hidden = !g; if (!g) return;
+  $("load").className = mine ? "mine" : "";
+  $("load").textContent = tx(g.kind ? "load." + g.kind : "loading", {level: g.level, done: g.done, total: g.total}); }
+// ---------- why the plan cannot be edited now, and the button that changes it
+function lock() { const l = cur();
+  if (S.notice) return S.notice();
+  if (closedOutline()) return {text: tx("lock.closed"), btn: tx("reopen21"), go: () => askReopen()};
+  if (l.approved) return {text: tx("lock.approved", {level: l.name}), btn: tx("reopen"), go: () => $("approve").click()};
+  if (!l.axes) return {text: tx("lock.axes", {level: l.name}), wait: true};
+  return null; }
+function showLock() { const k = lock(), box = $("lock"), hard = k && !k.notice;
+  box.classList.toggle("on", !!k); box.classList.toggle("wait", !!(k && k.wait)); document.body.classList.toggle("locked", !!hard);
+  if (k) { box.children[0].textContent = k.text; box.children[1].hidden = !k.btn; box.children[1].textContent = k.btn || ""; box.children[1].onclick = k.go; box.children[2].hidden = !k.notice; box.children[2].onclick = () => { S.notice = null; render(); }; }
+  const why = hard ? k.text : "";
+  document.querySelectorAll("[data-act]").forEach(b => { b.disabled = !!hard; b.title = why; });
+  document.querySelectorAll("#drag input").forEach(i => { const t = i.closest(".toggle"); if (t.dataset.tip === undefined) t.dataset.tip = t.title; i.disabled = !!hard; t.classList.toggle("off", !!hard); t.title = why || t.dataset.tip; }); }
+function flashLock() { const b = $("lock"); b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }
+function render() {
+  if (!ST || S.preview) return;
+  const l = cur(); if (!S.view[S.level]) S.view[S.level] = home(l);
+  applyView(); svg.innerHTML = "";
+  const px = pxToPt(), [x0, y0, x1, y1] = l.bbox;
+  const bg = backdrop(l.name);
+  if (bg) el("image", {href: bg, x: x0, y: y0, width: x1 - x0, height: y1 - y0, opacity: 0.55, preserveAspectRatio: "none"});
+  if ((S.sw.showaxes || S.drag) && l.axes) {  // wall axes read from the plan: they always snap, and show while dragging
+    l.axes.x.forEach(v => { const p = (v - l.dx) / l.k; el("line", {x1: p, y1: y0, x2: p, y2: y1, class: "axis"}); });
+    l.axes.y.forEach(v => { const p = -(v - l.dy) / l.k; el("line", {x1: x0, y1: p, x2: x1, y2: p, class: "axis"}); }); }
+  const defs = el("defs", {}), pat = el("pattern", {id: "hatch", width: 6 * px, height: 6 * px, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"}, defs);
+  el("rect", {width: 6 * px, height: 6 * px, fill: "rgba(179,38,30,.06)"}, pat);
+  el("line", {x1: 0, y1: 0, x2: 0, y2: 6 * px, stroke: "rgba(179,38,30,.55)", "stroke-width": 1.4 * px}, pat);
+  const pat2 = el("pattern", {id: "hatch2", width: 8 * px, height: 8 * px, patternUnits: "userSpaceOnUse", patternTransform: "rotate(-45)"}, defs);
+  el("rect", {width: 8 * px, height: 8 * px, fill: "rgba(47,125,79,.08)"}, pat2);
+  el("line", {x1: 0, y1: 0, x2: 0, y2: 8 * px, stroke: "rgba(47,125,79,.6)", "stroke-width": 1.2 * px}, pat2);
+  const g = el("g", {class: l.approved ? "approved" : ""});
+  l.rooms.forEach(r => { const cls = ["room"]; if (r.outdoor) cls.push("outdoor"); else if (r.void) cls.push("void"); else if (r.fixed) cls.push("fixed"); else if ((r.source || "").match(/edited|aligned|split|edge|\+|stacked/)) cls.push("edited");
+    if (S.sel.includes(r.name)) cls.push("sel");
+    const p = el("path", {d: d(l, r.polygon, r.holes), class: cls.join(" "), "fill-rule": "evenodd"}, g); p.dataset.room = r.name; });
+  (l.plates || []).forEach(q => el("path", {d: d(l, q.polygon), class: "plate"}));  // a volume apart (a car park): one space, no rooms
+  el("path", {d: d(l, l.envelope), class: "env" + (S.envEdit ? " unlocked" : "")});
+  const ovs = visibleOverlays();
+  ovs.forEach(({side, l: o}) => { const pick = S.mode === "stack" && S.m.step !== "replace" && o.name === refLevel();
+    o.rooms.forEach(r => { const cls = ["ovl"]; if (side === "below") cls.push("below"); if (pick) cls.push("pick"); if (pick && (S.m.src || []).includes(r.name)) cls.push("sel");
+      const p = el("path", {d: d(l, r.polygon, r.holes), class: cls.join(" "), "fill-rule": "evenodd"}); if (pick) p.dataset.ovl = r.name; });
+    el("path", {d: d(l, o.envelope), class: "ovl" + (side === "below" ? " below" : ""), style: "fill:none"}); });
+  // labels: constant size on screen
+  const fs = 13 * px, fa = 10 * px;
+  l.rooms.forEach(r => {
+    if (r.fixed) return vertLabel(l, r, fa, px);
+    const [lx, ly] = toPt(l, labelPoint(r));
+    const t = el("text", {x: lx, y: ly, class: "lbl" + (r.void ? " voidl" : r.outdoor ? " outl" : ""), "font-size": fs, "stroke-width": 3 * px});
+    const plate = ST.stage === "outline" && !r.fixed && !r.void && !r.outdoor;  // F2.1: the plate is the outline, not a room
+    t.textContent = r.void ? tx("unassigned") : r.outdoor ? tx("patio") : plate ? tx("plate", {level: S.level}) : nm(r.name);
+    const a = el("text", {x: lx, y: ly + fs * 1.05, class: "lbl area" + (r.fixed ? " vert" : ""), "font-size": fa, "stroke-width": 3 * px});
+    a.textContent = r.fixed ? `↕ ${tx("vertical")} · ${r.area.toFixed(1)} m²` : r.area.toFixed(1) + " m²";
+    if (plate) return;
+    const src = r.source || "";  // the IFC space the room grew from (F2.2 proposal seeded from F1.1), while it is untouched
+    const base = src.replace(/( \((edited|aligned)\))+$/, "");  // still the same room after small edits
+    if (!r.fixed && base && !base.match(/vertical|split|edge|\+|stacked|drawn|^R\d/)) {
+      const n = el("text", {x: lx, y: ly + fs * 1.05 + fa * 1.15, class: "lbl area", "font-size": fa, "stroke-width": 3 * px});
+      n.textContent = base.toLowerCase().replace(/(^|\s)([a-z])/g, (m, s, c) => s + c.toUpperCase()); } });
+  (l.plates || []).forEach(q => { const [lx, ly] = toPt(l, labelPoint(q));
+    el("text", {x: lx, y: ly, class: "lbl area", "font-size": fs, "stroke-width": 3 * px}).textContent = q.name;
+    el("text", {x: lx, y: ly + fs * 1.05, class: "lbl area", "font-size": fa, "stroke-width": 3 * px}).textContent = tx("apart"); });
+  if (S.mode === "stack") ovs.forEach(({side, l: o}) => o.rooms.forEach(r => { const [lx, ly] = toPt(l, labelPoint(r));
+    const t = el("text", {x: lx, y: ly + (side === "above" ? -fs * 1.1 : fs * 2.1), class: "olbl" + (side === "below" ? " below" : ""), "font-size": fa, "stroke-width": 3 * px});
+    t.textContent = ST.stage === "outline" && !r.fixed ? "" : `${o.name}·${nm(r.name)}`; }));
+  (l.air_walls || []).forEach(line => el("polyline", {points: line.map(q => toPt(l, q).join(",")).join(" "), class: "airwall"}));
+  if ($("showdims").checked) drawDims(l, px);
+  drawMeasure(l, px);
+  drawModePreview(l, px);
+  drawInteraction(l, px);
+  renderSide();
+}
+function vertLabel(l, r, fa, px) {  // one line, "V4 Stair 30.1 m²": a lift in its middle, a stair under its own bottom edge (its lift is in the middle)
+  const kind = ((r.source || "").match(/(?:F1\.1|phase 2) R-\S+ ([^;)]+)/) || [])[1] || "", xs = r.polygon.map(p => p[0]), ys = r.polygon.map(p => p[1]);
+  const mid = (Math.min(...xs) + Math.max(...xs)) / 2, nested = (r.holes || []).length > 0;
+  const [x, y] = toPt(l, nested ? [mid, Math.min(...ys)] : labelPoint(r));
+  const t = el("text", {x, y: nested ? y + fa * 1.2 : y + fa * 0.35, class: "lbl area vert", "font-size": fa, "stroke-width": 3 * px});
+  t.textContent = [nm(r.name), kind, nested || r.area >= 10 ? r.area.toFixed(1) + " m²" : ""].filter(Boolean).join(" "); el("title", {}, t).textContent = `${kind} ${r.area.toFixed(1)} m²`; }
+function drawDims(l, px) {  // edge lengths, outside the outline; verticals in grey
+  const lab = (ring, cls, fsz, outward) => edges(ring).forEach(e => { const len = e.hi - e.lo; if (len < 0.05) return;
+    const mid = (e.lo + e.hi) / 2, probe = e.axis === "y" ? [mid, e.c + 0.05] : [e.c + 0.05, mid], sgn = (inside(probe, ring) ? -1 : 1) * (outward ? 1 : -1);
+    const off = 14 * px * l.k * sgn, at = e.axis === "y" ? [mid, e.c + off] : [e.c + off, mid], [x, y] = toPt(l, at);
+    const t = el("text", {x, y, class: "dim " + cls, "font-size": fsz, "stroke-width": 3 * px, "text-anchor": "middle", "dominant-baseline": "middle",
+      ...(e.axis === "x" ? {transform: `rotate(-90 ${x} ${y})`} : {})}); t.textContent = len.toFixed(2); });
+  lab(l.envelope, "", 11 * px, true);
+  l.rooms.filter(r => r.fixed && S.sel.includes(r.name)).forEach(r => lab(r.polygon, "v", 8.5 * px, false)); }  // of a vertical: while it is selected
+function measurePoint(m, from) {  // a vertex if close; from a first point, the foot on a line if close; else the raw point
+  const l = cur(), tol = 9 * pxToPt() * l.k, v = nearestVertex(m);
+  if (v) return {p: v, how: tx("how.vertex")};
+  if (from) { let best = null, bd = tol;
+    [l.envelope, ...l.rooms.flatMap(ringsOf), ...visibleOverlays().flatMap(({l: o}) => [o.envelope, ...o.rooms.flatMap(ringsOf)])].flatMap(edges).forEach(e => {
+      const along = e.axis === "y" ? m[0] : m[1], dd = Math.abs((e.axis === "y" ? m[1] : m[0]) - e.c);
+      if (along >= e.lo - tol && along <= e.hi + tol && dd < bd) { bd = dd; best = e; } });
+    if (best) return {p: best.axis === "y" ? [from[0], best.c] : [best.c, from[1]], how: tx("how.perp")}; }
+  return {p: [r3(m[0]), r3(m[1])], how: tx("how.point")}; }
+function drawModePreview(l, px) {
+  const M = S.m, hv = M.hover; if (!hv) return;
+  if ((S.mode === "addvert" || S.mode === "splitlift") && M.pts && M.pts.length === 1) { const a = M.pts[0], b = snapPt(hv, false);
+    el("path", {d: d(l, [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]]), class: "strip"});
+    const [x, y] = toPt(l, b); const t = el("text", {x: x + 8 * px, y: y - 8 * px, class: "measl", "font-size": 12 * px, "stroke-width": 3.5 * px});
+    t.textContent = `${Math.abs(b[0] - a[0]).toFixed(2)} × ${Math.abs(b[1] - a[1]).toFixed(2)} m`; }
+  if ((S.mode === "notch" || S.mode === "jog") && M.e) { const e = M.e, b = M.b ?? (e.axis === "y" ? hv[0] : hv[1]), lo = Math.min(M.a, b), hi = Math.max(M.a, b);
+    const to = M.b == null ? e.c : snap(e.axis, e.axis === "y" ? hv[1] : hv[0], e.c, false).v;
+    seg(l, e.axis, e.c, lo, hi, "newedge");
+    if (M.b != null) { const A = toPt(l, e.axis === "y" ? [lo, e.c] : [e.c, lo]), B = toPt(l, e.axis === "y" ? [hi, to] : [to, hi]);
+      el("rect", {x: Math.min(A[0], B[0]), y: Math.min(A[1], B[1]), width: Math.abs(B[0] - A[0]), height: Math.abs(B[1] - A[1]), class: "strip"});
+      const t = el("text", {x: B[0] + 8 * px, y: B[1] - 8 * px, class: "measl", "font-size": 12 * px, "stroke-width": 3.5 * px});
+      t.textContent = `${(hi - lo).toFixed(2)} m × ${(Math.abs(to - e.c) * 100).toFixed(0)} cm`; } } }
+function drawMeasure(l, px) {
+  const M = S.meas; if (!M || !M.a) return; const b = M.b || M.hover; const [ax, ay] = toPt(l, M.a);
+  el("circle", {cx: ax, cy: ay, r: 3.5 * px, class: "measpt"}); if (!b) return;
+  const [bx, by] = toPt(l, b.p); el("line", {x1: ax, y1: ay, x2: bx, y2: by, class: "meas"}); el("circle", {cx: bx, cy: by, r: 3.5 * px, class: "measpt"});
+  const dx = Math.abs(b.p[0] - M.a[0]), dy = Math.abs(b.p[1] - M.a[1]), dd = Math.hypot(dx, dy);
+  const t = el("text", {x: (ax + bx) / 2 + 8 * px, y: (ay + by) / 2 - 8 * px, class: "measl", "font-size": 12 * px, "stroke-width": 3.5 * px});
+  t.textContent = `${dd.toFixed(2)} m` + (dx > 1e-3 && dy > 1e-3 ? `  (Δx ${dx.toFixed(2)} · Δy ${dy.toFixed(2)})` : "") + ` · ${b.how}`; }
+function seg(l, axis, c, lo, hi, cls) { const a = toPt(l, axis === "y" ? [lo, c] : [c, lo]), b = toPt(l, axis === "y" ? [hi, c] : [c, hi]);
+  return el("line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls}); }
+function drawInteraction(l, px) {
+  if (S.markAt && S.check && S.check.level === S.level) { const [cx, cy] = toPt(l, S.markAt); el("circle", {cx, cy, r: 16 * px, class: "mark"}); el("circle", {cx, cy, r: 3 * px, fill: "#B3261E"}); }
+  if (S.place && S.place.level === S.level) { const [cx, cy] = toPt(l, S.place.at); el("circle", {cx, cy, r: 16 * px, class: "mark"}); }  // "Show in plan" of the model check
+  if (S.vtx && !(S.drag && S.drag.moved)) { const [cx, cy] = toPt(l, S.vtx); el("circle", {cx, cy, r: 7 * px, class: "vtx"}); el("circle", {cx, cy, r: 2 * px, class: "vtxdot"}); }
+  if (S.mode === "draw") { const pts = S.m.pts || [], all = S.m.next ? [...pts, S.m.next] : pts;
+    if (all.length > 1) el("polyline", {points: all.map(q => toPt(l, q).join(",")).join(" "), class: "drawn"});
+    pts.forEach(q => { const [cx, cy] = toPt(l, q); el("circle", {cx, cy, r: 3.5 * px, class: "drawpt"}); }); }
+  const h = S.drag ? S.drag.h : S.hover;
+  if (S.drag && S.drag.moved && (S.drag.h || {}).kind && ["vertex", "seg"].includes(S.drag.h.kind)) { const dr = S.drag, hh = dr.h;
+    const ring = (hh.env ? l.envelope : (l.rooms.find(z => z.name === hh.room) || {}).polygon || []).map(q => {
+      if (hh.kind === "vertex" && dr.to && Math.hypot(q[0] - hh.at[0], q[1] - hh.at[1]) < 1e-6) return dr.to;
+      if (hh.kind === "seg" && dr.d && [hh.a, hh.b].some(p => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6)) return [q[0] + dr.d[0], q[1] + dr.d[1]];
+      return q; });
+    if (ring.length) el("polygon", {points: ring.map(q => toPt(l, q).join(",")).join(" "), class: "newedge", style: "fill:none"}); }
+  else if (S.drag && S.drag.moved) { const dr = S.drag;
+    dr.parts.forEach(pt => { if (pt.v == null || Math.abs(pt.v - pt.e.c) < 1e-6) return;
+      const e = pt.e, lo = pt.lo ?? e.lo, hi = pt.hi ?? e.hi, A = toPt(l, e.axis === "y" ? [lo, e.c] : [e.c, lo]), B = toPt(l, e.axis === "y" ? [hi, pt.v] : [pt.v, hi]);
+      el("rect", {x: Math.min(A[0], B[0]), y: Math.min(A[1], B[1]), width: Math.abs(B[0] - A[0]), height: Math.abs(B[1] - A[1]), class: "strip"});
+      seg(l, e.axis, pt.v, lo, hi, "newedge");
+      if (pt.snap) { const [x0, y0, x1, y1] = l.bbox, big = 1e4; seg(l, e.axis, pt.v, -big, big, "target"); } }); }
+  else if (h && h.kind !== "locked") { const env = h.env ? " env" : "";
+    if (h.kind === "edge" || h.kind === "line") seg(l, h.e.axis, h.e.c, h.e.lo, h.e.hi, "hl" + env);
+    else if (h.kind === "seg") { const [a, b] = [toPt(l, h.a), toPt(l, h.b)]; el("line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "hl" + env}); }
+    else { const [cx, cy] = toPt(l, h.at); el("circle", {cx, cy, r: 5 * px, class: "hc" + env}); } }
+  if (S.mode === "split") { const pts = S.m.pts || [], q = pts.length === 1 && S.m.hover ? [pts[0], S.m.hover] : null;
+    if (q) { const [a, b] = q.map(p => toPt(l, p)); el("line", {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "cut"}); } }
+  svg.style.cursor = S.drag && !S.drag.h ? "grabbing" : h ? (h.kind === "locked" ? "not-allowed" : ["corner", "vertex", "seg"].includes(h.kind) || !h.e ? "move" : h.e.axis === "y" ? "ns-resize" : "ew-resize") : S.mode === "split" ? "crosshair" : "default";
+}
+
+// ---------- handles (edge / corner of the room under the cursor)
+function cornerOf(ring, m, tol) { let best = null, bd = tol;
+  ring.forEach(p => { const dd = Math.hypot(p[0] - m[0], p[1] - m[1]); if (dd < bd) { bd = dd; best = [...p]; } });
+  if (!best) return null; const es = edges(ring), [x, y] = best;
+  const ex = es.find(e => e.axis === "x" && Math.abs(e.c - x) < 1e-6 && y >= e.lo - 1e-6 && y <= e.hi + 1e-6);
+  const ey = es.find(e => e.axis === "y" && Math.abs(e.c - y) < 1e-6 && x >= e.lo - 1e-6 && x <= e.hi + 1e-6);
+  return ex && ey ? {at: best, ex, ey} : null; }
+function edgeOf(ring, m, tol) { let best = null, bd = tol;
+  edges(ring).forEach(e => { const along = e.axis === "y" ? m[0] : m[1], dd = Math.abs((e.axis === "y" ? m[1] : m[0]) - e.c);
+    if (along > e.lo && along < e.hi && dd < bd) { bd = dd; best = e; } }); return best; }
+function nearestVertex(m) { const l = cur(), tol = 9 * pxToPt() * l.k; let best = null, bd = tol;
+  [l.envelope, ...l.rooms.flatMap(ringsOf)].forEach(ring => ring.forEach(q => { const dd = Math.hypot(q[0] - m[0], q[1] - m[1]); if (dd < bd) { bd = dd; best = [q[0], q[1]]; } }));
+  return best; }
+function allEdges() { const l = cur(); return [l.envelope, ...l.rooms.flatMap(ringsOf)].flatMap(edges); }
+function onAnyEdge(q) { return allEdges().some(e => e.axis === "y" ? Math.abs(q[1] - e.c) < 1e-3 && q[0] >= e.lo - 1e-3 && q[0] <= e.hi + 1e-3
+  : Math.abs(q[0] - e.c) < 1e-3 && q[1] >= e.lo - 1e-3 && q[1] <= e.hi + 1e-3); }
+function drawPoint(m, free) {  // next point of a drawn cut: a vertex, else orthogonal from the last point, snapped to lines
+  const v = !free && nearestVertex(m), pts = S.m.pts || [];
+  if (!pts.length) { if (v) return v; const tol = 9 * pxToPt() * cur().k; let best = null, bd = tol;
+    allEdges().forEach(e => { const along = e.axis === "y" ? m[0] : m[1], dd = Math.abs((e.axis === "y" ? m[1] : m[0]) - e.c);
+      if (along >= e.lo && along <= e.hi && dd < bd) { bd = dd; best = e.axis === "y" ? [r3(m[0]), e.c] : [e.c, r3(m[1])]; } });
+    return best || [r3(m[0]), r3(m[1])]; }
+  const a = pts[pts.length - 1], horiz = Math.abs(m[0] - a[0]) >= Math.abs(m[1] - a[1]);
+  if (v && (horiz ? Math.abs(v[1] - a[1]) < 1e-6 : Math.abs(v[0] - a[0]) < 1e-6)) return v;
+  const sn = snap(horiz ? "x" : "y", horiz ? m[0] : m[1], horiz ? a[0] : a[1], free);
+  return horiz ? [sn.v, a[1]] : [a[0], sn.v]; }
+function lineSpan(axis, c, u) {  // as far as room edges run on that coordinate without a break
+  const iv = []; cur().rooms.forEach(r => { if (!r.fixed) ringsOf(r).flatMap(edges).forEach(e => { if (e.axis === axis && Math.abs(e.c - c) < 1e-3) iv.push([e.lo, e.hi]); }); });
+  iv.sort((a, b) => a[0] - b[0]); const sp = [];
+  iv.forEach(([a, b]) => { if (sp.length && a <= sp[sp.length - 1][1] + 1e-6) sp[sp.length - 1][1] = Math.max(sp[sp.length - 1][1], b); else sp.push([a, b]); });
+  return sp.find(([a, b]) => u >= a - 1e-3 && u <= b + 1e-3) || [u, u]; }
+function onEnvelope(e, l) { return edges(l.envelope).some(f => f.axis === e.axis && Math.abs(f.c - e.c) < 1e-6 && e.lo >= f.lo - 1e-6 && e.hi <= f.hi + 1e-6); }
+function freeHandle(ring, m, tol) {  // any vertex, or a slanted edge (orthogonal edges and corners have their own handles)
+  let best = null, bd = tol;
+  ring.forEach(q => { const dd = Math.hypot(q[0] - m[0], q[1] - m[1]); if (dd < bd) { bd = dd; best = {kind: "vertex", at: [q[0], q[1]]}; } });
+  if (best) return best;
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length];
+    if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6) continue;
+    const vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((m[0] - a[0]) * vx + (m[1] - a[1]) * vy) / (vx * vx + vy * vy)));
+    const dd = Math.hypot(a[0] + t * vx - m[0], a[1] + t * vy - m[1]); if (dd < bd) { bd = dd; best = {kind: "seg", a: [...a], b: [...b]}; } }
+  return best; }
+function findHandle(m, look) {  // look: also where nothing can be edited now
+  const l = cur(); if ((!look && (l.approved || closedOutline() || !l.axes)) || S.mode) return null;
+  const tol = 9 * pxToPt() * l.k;
+  if (S.envEdit) { const c = cornerOf(l.envelope, m, tol); if (c) return {kind: "corner", env: true, ...c};
+    const fv = freeHandle(l.envelope, m, tol); if (fv && fv.kind === "vertex") return {...fv, env: true};
+    const e = edgeOf(l.envelope, m, tol); if (e) return {kind: "edge", env: true, e};
+    if (fv) return {...fv, env: true}; }
+  if (S.vertEdit) { const vr = l.rooms.find(z => z.fixed && ringsOf(z)[0].some(q => Math.hypot(q[0] - m[0], q[1] - m[1]) < tol));
+    if (vr && !cornerOf(vr.polygon, m, tol)) return {...freeHandle(vr.polygon, m, tol), room: vr.name}; }
+  const r = (S.vertEdit && l.rooms.find(z => z.fixed && inRoom(m, z))) || l.rooms.find(z => !z.fixed && !z.void && !z.outdoor && inRoom(m, z));
+  if (!r) { for (const q of l.plates || []) { const e = edgeOf(q.polygon, m, tol);  // a volume apart: its free edges move to the line of the rooms
+      if (e) return edges(l.envelope).some(f => f.axis === e.axis && Math.abs(f.c - e.c) < 1e-3 && Math.min(f.hi, e.hi) - Math.max(f.lo, e.lo) > 1e-3)
+        ? null : {kind: "edge", plate: q.key, e}; }
+    return null; }
+  let best = null, bd = tol;
+  if ((S.lineMode || S.alt) && !r.fixed) { const e = edgeOf(r.polygon, m, tol) || (r.holes || []).map(h => edgeOf(h, m, tol)).find(Boolean); if (!e) return null;
+    const sp = lineSpan(e.axis, e.c, (e.lo + e.hi) / 2), line = {axis: e.axis, c: e.c, lo: sp[0], hi: sp[1]};
+    if (onEnvelope(line, l)) return {kind: "locked", e: line};
+    return {kind: "line", room: r.name, e: line, at: e.axis === "y" ? [r3((e.lo + e.hi) / 2), e.c] : [e.c, r3((e.lo + e.hi) / 2)]}; }
+  ringsOf(r).forEach(ring => ring.forEach(p => { const dd = Math.hypot(p[0] - m[0], p[1] - m[1]); if (dd < bd) { bd = dd; best = {kind: "corner", room: r.name, at: [...p]}; } }));
+  if (best) { // a corner needs one horizontal and one vertical edge
+    const es = ringsOf(r).flatMap(edges), [x, y] = best.at;
+    best.ex = es.find(e => e.axis === "x" && Math.abs(e.c - x) < 1e-6 && y >= e.lo - 1e-6 && y <= e.hi + 1e-6);
+    best.ey = es.find(e => e.axis === "y" && Math.abs(e.c - y) < 1e-6 && x >= e.lo - 1e-6 && x <= e.hi + 1e-6);
+    if (best.ex && best.ey) { if (onEnvelope(best.ex, l) && onEnvelope(best.ey, l)) return {kind: "locked", e: best.ex}; return best; }
+    best = null; bd = tol; }
+  ringsOf(r).flatMap(edges).forEach(e => { const along = e.axis === "y" ? m[0] : m[1], dd = Math.abs((e.axis === "y" ? m[1] : m[0]) - e.c);
+    if (along > e.lo && along < e.hi && dd < bd) { bd = dd; best = {kind: "edge", room: r.name, e}; } });
+  if (best && best.kind === "edge" && onEnvelope(best.e, l)) return {kind: "locked", e: best.e};  // the outline is locked
+  if (!best && r.fixed && S.vertEdit) { const fv = freeHandle(r.polygon, m, tol); if (fv) return {...fv, room: r.name}; }
+  return best;
+}
+function snapTargets(axis, exclude) {  // [value, label, priority]
+  const l = cur(), out = [], add = (v, lab, pr) => { if (Math.abs(v - exclude) > 1e-6) out.push([v, lab, pr]); };
+  const others = ST.stage === "rooms" ? ["above", "below"].map(neighbour).filter(Boolean).map(l => ({l})) : visibleOverlays();  // rooms: both storeys snap, shown or not
+  others.forEach(({l: o}) => { o.rooms.forEach(r => ringsOf(r).flatMap(edges).forEach(e => { if (e.axis === axis) add(e.c, ["snap.line", {level: o.name, room: short(r.name)}], 0); }));
+    edges(o.envelope).forEach(e => { if (e.axis === axis) add(e.c, ["snap.other", {level: o.name}], 0); }); });
+  if (l.axes) l.axes[axis].forEach(v => add(v, ["snap.axis"], 1));
+  edges(l.envelope).forEach(e => { if (e.axis === axis) add(e.c, ["snap.env"], 0.5); });  // exterior face before the wall axis
+  (l.plates || []).forEach(q => edges(q.polygon).forEach(e => { if (e.axis === axis) add(e.c, ["snap.plate", {name: q.name}], 0.5); }));
+  l.rooms.forEach(r => ringsOf(r).flatMap(edges).forEach(e => { if (e.axis === axis) add(e.c, ["snap.edge", {room: short(r.name)}], 2); }));
+  return out;
+}
+function snap(axis, raw, exclude, free) {
+  if (free) return {v: r3(raw), snap: null};
+  const tol = 6 * pxToPt() * cur().k; let best = null;
+  const dir = Math.sign(raw - exclude);  // never snap back past the edge's start, against the drag
+  // the nearest line wins; within 2 px of it, the other level's lines first, then the outline, the plan's
+  // wall axes, then this level's edges (lines that close are the same line for the eye)
+  const tie = 2 * pxToPt() * cur().k;
+  snapTargets(axis, exclude).forEach(([v, lab, pr]) => { const dd = Math.abs(v - raw); if (dd > tol) return;
+    if (dir && Math.sign(v - exclude) !== dir) return;
+    if (!best || dd < best.dd - tie || (Math.abs(dd - best.dd) <= tie && pr < best.pr)) best = {v, lab, pr, dd}; });
+  return best ? {v: r3(best.v), snap: best.lab} : {v: r3(raw), snap: null};
+}
+
+// ---------- pointer
+function svgPoint(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+svg.addEventListener("pointerdown", onPlan(e => {
+  if (!ST || e.button !== 0) return; S.mouse = e;
+  if (S.meas) { const m = toM(cur(), svgPoint(e));  // measuring: clicks place points, the plan does not change
+    if (!S.meas.a || S.meas.b) S.meas = {a: measurePoint(m).p}; else S.meas.b = measurePoint(m, S.meas.a); render(); return; }
+  S.alt = e.altKey; const m = toM(cur(), svgPoint(e)); let h = findHandle(m);
+  if (document.body.classList.contains("locked") && (findHandle(m, true) || cur().rooms.some(r => inRoom(m, r)))) flashLock();
+  if (h && h.kind === "locked") { toast(tx("locked"), true); h = null; }
+  const gone = !h && e.saw && e.saw.kind !== "locked";  // pressed on something that the answer took away
+  S.drag = {x: e.clientX, y: e.clientY, v: [...S.view[S.level]], moved: false, h, gone, m0: m, parts: []};
+  if (h) S.drag.parts = h.kind === "corner" ? [{e: h.ex}, {e: h.ey}] : h.e ? [{e: h.e}] : [];
+  try { svg.setPointerCapture(e.pointerId); } catch (err) { /* a press that waited and is already over */ }
+}));
+svg.addEventListener("pointermove", onPlan(e => {
+  if (!ST) return; S.mouse = e; const l = cur(), m = toM(l, svgPoint(e));
+  $("coords").textContent = `x ${m[0].toFixed(2)}  y ${m[1].toFixed(2)} m`;
+  if (["notch", "jog", "addvert"].includes(S.mode) && !S.drag || S.mode === "splitlift" && !S.m.rect && !S.drag) { S.m.hover = m; render(); return; }
+  if (S.meas && !S.drag) { S.vtx = nearestVertex(m); if (S.meas.a && !S.meas.b) S.meas.hover = measurePoint(m, S.meas.a); render(); return; }
+  const dr = S.drag;
+  if (dr) { if (Math.hypot(e.clientX - dr.x, e.clientY - dr.y) > (dr.h ? 1 : 3)) dr.moved = true; if (!dr.moved) return;
+    if (dr.gone) return;
+    if (!dr.h) { const s = pxToPt(); S.view[S.level] = [dr.v[0] - (e.clientX - dr.x) * s, dr.v[1] - (e.clientY - dr.y) * s, dr.v[2], dr.v[3]]; applyView(); return; }
+    if (dr.h.kind === "vertex" || dr.h.kind === "seg") { const free = e.shiftKey, v = !free && nearestVertex(m);
+      const lock = !S.sw.freemove;  // locked: horizontal or vertical only (the default)
+      if (dr.h.kind === "vertex") { const sx = snap("x", m[0], dr.h.at[0], free), sy = snap("y", m[1], dr.h.at[1], free);
+        dr.to = v && Math.hypot(v[0] - dr.h.at[0], v[1] - dr.h.at[1]) > 1e-6 && !lock ? v : [sx.v, sy.v];
+        if (lock) dr.to = Math.abs(dr.to[0] - dr.h.at[0]) >= Math.abs(dr.to[1] - dr.h.at[1]) ? [dr.to[0], dr.h.at[1]] : [dr.h.at[0], dr.to[1]];
+        tip(e, `${tx("tip.vertex")} → (${dr.to[0].toFixed(2)}, ${dr.to[1].toFixed(2)})${sx.snap || sy.snap ? " · " + [sx.snap, sy.snap].filter(Boolean).map(snapTx).join(", ") : ""}`); }
+      else { let d = [m[0] - dr.m0[0], m[1] - dr.m0[1]];
+        if (lock) { const vx = dr.h.b[0] - dr.h.a[0], vy = dr.h.b[1] - dr.h.a[1], L = Math.hypot(vx, vy), nx = -vy / L, ny = vx / L, k = d[0] * nx + d[1] * ny; d = [k * nx, k * ny]; }
+        dr.d = [r3(d[0]), r3(d[1])]; tip(e, `${tx("tip.edge")} → Δx ${dr.d[0].toFixed(2)}, Δy ${dr.d[1].toFixed(2)} m${lock ? ` (${tx("tip.perp")})` : ""}`); }
+      render(); return; }
+    const tips = [];
+    dr.parts.forEach(pt => { const raw = pt.e.axis === "y" ? m[1] : m[0], sn = snap(pt.e.axis, raw, pt.e.c, e.shiftKey);
+      pt.v = sn.v; pt.snap = sn.snap; const dcm = (pt.v - pt.e.c) * 100;
+      tips.push(`${pt.e.axis === "y" ? "↕" : "↔"} ${dcm >= 0 ? "+" : ""}${dcm.toFixed(1)} cm${sn.snap ? " → " + snapTx(sn.snap) : ""}`); });
+    if (dr.h.kind === "corner") { const [pxp, pyp] = dr.parts, ey = pyp.e, x0 = dr.h.at[0], nx = pxp.v ?? x0;  // the y edge now ends at the new x
+      const a = Math.abs(ey.lo - x0) < 1e-6 ? nx : ey.lo, b = Math.abs(ey.hi - x0) < 1e-6 ? nx : ey.hi;
+      pyp.lo = Math.min(a, b); pyp.hi = Math.max(a, b); }
+    tip(e, tips.join("   ")); render(); return; }
+  const v = nearestVertex(m), vChanged = JSON.stringify(v) !== JSON.stringify(S.vtx); S.vtx = v;
+  if (S.mode === "draw") { S.m.next = (S.m.pts || []).length ? drawPoint(m, e.shiftKey) : null;
+    tip(e, v ? `${tx("tip.vertex")} (${v[0].toFixed(2)}, ${v[1].toFixed(2)})` : S.m.next ? `(${(+S.m.next[0]).toFixed(2)}, ${(+S.m.next[1]).toFixed(2)})` : ""); if (!v && !S.m.next) tip(null); render(); return; }
+  if (v && !S.mode) tip(e, `${tx("tip.vertex")} (${v[0].toFixed(2)}, ${v[1].toFixed(2)}) · ${tx("tip.drag")}`); else if (!S.mode) tip(null);
+  S.alt = e.altKey; const h = findHandle(m);
+  if (vChanged || JSON.stringify(h) !== JSON.stringify(S.hover)) { S.hover = h; render(); }
+}));
+svg.addEventListener("pointerup", onPlan(e => { if (S.meas) return; const dr = S.drag; S.drag = null; S.alt = false; tip(null); if (!dr) return;
+  if (dr.gone && dr.moved) { toast(tx("later.gone"), true); return render(); }
+  if (dr.h && dr.moved) { commitDrag(dr); return; }
+  if (!dr.moved) { const now = e.t ?? Date.now(), dbl = lastClick && now - lastClick.t < 400 && Math.hypot(e.clientX - lastClick.x, e.clientY - lastClick.y) < 6;
+    lastClick = dbl ? null : {t: now, x: e.clientX, y: e.clientY};
+    if (dbl && insertVertexAt(e)) return;
+    onClick(e); } render(); }));
+// double click (detected by hand: every click redraws the SVG, so the browser's dblclick never fires)
+function insertVertexAt(e) { if (!ST || S.mode || S.meas) return false;  // on an edge of the outline or a vertical: a new vertex there
+  const l = cur(), m = toM(l, svgPoint(e)), h = findHandle(m); if (!h || !(h.kind === "edge" || h.kind === "seg")) return false;
+  if (!h.env && !(S.vertEdit && (l.rooms.find(z => z.name === h.room) || {}).fixed)) return false;
+  let at; if (h.kind === "edge") at = h.e.axis === "y" ? [r3(m[0]), h.e.c] : [h.e.c, r3(m[1])];
+  else { const vx = h.b[0] - h.a[0], vy = h.b[1] - h.a[1], t = ((m[0] - h.a[0]) * vx + (m[1] - h.a[1]) * vy) / (vx * vx + vy * vy); at = [r3(h.a[0] + t * vx), r3(h.a[1] + t * vy)]; }
+  step([{op: "insert_vertex", target: h.env ? "envelope" : h.room, at, ...(!h.env && S.sw.onlyhere ? {only_here: true} : {})}], ring(h.env, "why.vadd")); return true; }
+let lastClick = null;
+svg.addEventListener("pointercancel", onPlan(() => { S.drag = null; tip(null); render(); }));
+svg.addEventListener("pointerleave", onPlan(() => { if (!S.drag) { S.mouse = null; if (S.hover) { S.hover = null; render(); } } }));
+function tip(e, text) { const t = $("tip"); if (!e) { t.style.display = "none"; return; } const r = $("stage").getBoundingClientRect();
+  t.textContent = text; t.style.left = (e.clientX - r.left + 16) + "px"; t.style.top = (e.clientY - r.top + 16) + "px"; t.style.display = "block"; }
+function commitDrag(dr) {
+  const h = dr.h, labels = dr.parts.filter(p => p.snap).map(p => p.snap);
+  if (h.kind === "vertex" || h.kind === "seg") { const target = h.env ? "envelope" : h.room, oh = !h.env && S.sw.onlyhere ? {only_here: true} : {};
+    if (h.kind === "vertex") { if (!dr.to) return render(); return step([{op: "move_vertex", target, at: h.at, to: dr.to, ...oh}], ring(h.env, "why.vmove")); }
+    if (!dr.d) return render(); return step([{op: "move_segment", target, a: h.a, b: h.b, d: dr.d, ...oh}], ring(h.env, "why.emove")); }
+  const auto = labels.length ? en("why.snap", {to: [...new Set(labels.map(x => en(...x)))].join(en("and"))}) : en("why.manual");
+  if (h.kind === "line") { const p = dr.parts[0]; if (p.v == null || Math.abs(p.v - h.e.c) < 1e-6) return render();
+    return step([{op: "move_line", at: h.at, axis: h.e.axis, to: p.v}], en("why.line", {act: auto})); }
+  if (h.kind === "edge") { const p = dr.parts[0]; if (p.v == null || Math.abs(p.v - h.e.c) < 1e-6) return render();
+    const mid = r3((h.e.lo + h.e.hi) / 2), at = h.e.axis === "y" ? [mid, h.e.c] : [h.e.c, mid];
+    if (h.plate) return step([{op: "move_plate_edge", plate: h.plate, at, axis: h.e.axis, to: p.v}], auto);
+    const vert = !h.env && cur().rooms.find(z => z.name === h.room)?.fixed;
+    return step([h.env ? {op: "move_envelope_edge", at, axis: h.e.axis, to: p.v} : {op: "move_edge", room: h.room, at, axis: h.e.axis, to: p.v, ...(vert ? {vertical: true} : {}), ...(vert && S.sw.onlyhere ? {only_here: true} : {})}],
+      h.env || vert ? en("why.target", {what: en(h.env ? "why.env" : "why.vert"), act: auto}) : auto); }
+  const [px, py] = dr.parts, to = [px.v ?? h.at[0], py.v ?? h.at[1]];
+  if (Math.abs(to[0] - h.at[0]) < 1e-6 && Math.abs(to[1] - h.at[1]) < 1e-6) return render();
+  const vert = !h.env && cur().rooms.find(z => z.name === h.room)?.fixed;
+  step([h.env ? {op: "move_envelope_corner", at: h.at, to} : {op: "move_corner", room: h.room, at: h.at, to, ...(vert ? {vertical: true} : {}), ...(vert && S.sw.onlyhere ? {only_here: true} : {})}],
+    h.env || vert ? en("why.target", {what: en(h.env ? "why.env" : "why.vert"), act: auto}) : auto);
+}
+function ortho(a, b) { return Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]) ? [r3(b[0]), a[1]] : [a[0], r3(b[1])]; }
+function bboxOf(poly) { const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+function iouRect(a, b) { const A = bboxOf(a), B = bboxOf(b), ix = Math.max(0, Math.min(A[2], B[2]) - Math.max(A[0], B[0])), iy = Math.max(0, Math.min(A[3], B[3]) - Math.max(A[1], B[1]));
+  const i = ix * iy, u = (A[2] - A[0]) * (A[3] - A[1]) + (B[2] - B[0]) * (B[3] - B[1]) - i; return u > 0 ? i / u : 0; }
+function snapPt(m, free) { const v = !free && nearestVertex(m); if (v) return v;
+  return [snap("x", m[0], Infinity, free).v, snap("y", m[1], Infinity, free).v]; }
+function sharedEdge(m, tol) {  // an edge of a room inside the storey, as far as the line runs without a break (F2.2 jog)
+  const l = cur(); let best = null, bd = tol;
+  l.rooms.filter(r => !r.void && !r.outdoor).flatMap(ringsOf).flatMap(edges).forEach(e => { const along = e.axis === "y" ? m[0] : m[1], dd = Math.abs((e.axis === "y" ? m[1] : m[0]) - e.c);
+    if (along > e.lo && along < e.hi && dd < bd && !onEnvelope(e, l)) { bd = dd; best = e; } });
+  if (!best) return null; const sp = lineSpan(best.axis, best.c, best.axis === "y" ? m[0] : m[1]); return {...best, lo: Math.min(best.lo, sp[0]), hi: Math.max(best.hi, sp[1])}; }
+function notchClick(l, m, e) { const tol = 9 * pxToPt() * l.k, M = S.m, jog = S.mode === "jog";
+  if (!M.e) { const ed = jog ? sharedEdge(m, tol) : edgeOf(l.envelope, m, tol); if (!ed) return toast(tx(jog ? "err.jog.room" : "err.jog.env"), true);
+    M.e = ed; M.a = ed.axis === "y" ? snap("x", m[0], Infinity, e.shiftKey).v : snap("y", m[1], Infinity, e.shiftKey).v; return render(); }
+  if (M.b == null) { M.b = M.e.axis === "y" ? snap("x", m[0], Infinity, e.shiftKey).v : snap("y", m[1], Infinity, e.shiftKey).v;
+    M.b = Math.min(Math.max(M.b, M.e.lo), M.e.hi); if (Math.abs(M.b - M.a) < 0.05) { M.b = null; return toast(tx("err.jog.second"), true); } return render(); }
+  const raw = M.e.axis === "y" ? m[1] : m[0], to = snap(M.e.axis, raw, M.e.c, e.shiftKey).v;
+  if (Math.abs(to - M.e.c) < 0.01) return toast(tx("err.jog.depth"), true);
+  S.mode = null; const op = {op: jog ? "notch_edge" : "envelope_notch", axis: M.e.axis, c: M.e.c, lo: Math.min(M.a, M.b), hi: Math.max(M.a, M.b), to}; S.m = {};
+  return step([op], en(jog ? "why.jog.room" : "why.jog.env", {depth: (Math.abs(to - op.c) * 100).toFixed(0), length: (op.hi - op.lo).toFixed(2)})); }
+function addvertClick(l, m, e) { const q = snapPt(m, e.shiftKey); S.m.pts.push(q);
+  if (S.m.pts.length < 2) return render();
+  const [a, b] = S.m.pts, rect = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+  S.mode = null; S.m = {};
+  if ((rect[2] - rect[0]) * (rect[3] - rect[1]) < 0.25) return toast(tx("err.small"), true);
+  const ans = prompt(tx("ask.addvert", {w: (rect[2] - rect[0]).toFixed(2), h: (rect[3] - rect[1]).toFixed(2)}), l.name);
+  if (ans === null) return render();
+  return step([{op: "add_vertical", rect: rect.map(r3), levels: ans.split(",").map(s => s.trim()).filter(Boolean)}], en("why.addvert")); }
+function onClick(e) {
+  const l = cur(), m = toM(l, svgPoint(e)), hits = document.elementsFromPoint(e.clientX, e.clientY);
+  if (S.mode === "notch" || S.mode === "jog") return notchClick(l, m, e);
+  if (S.mode === "addvert") return addvertClick(l, m, e);
+  if (S.mode === "splitlift") return splitliftClick(l, m, e);
+  if (S.mode === "vertlevels") return;
+  if (S.mode === "stack") { if (S.m.step !== "replace") { const o = hits.find(x => x.dataset && x.dataset.ovl); if (o) toggle(S.m.src, o.dataset.ovl); }
+    else { const r = hits.find(x => x.dataset && x.dataset.room); if (r) toggle(S.sel, r.dataset.room); } return; }
+  if (S.mode === "draw") { const q = drawPoint(m, e.shiftKey), pts = S.m.pts;
+    if (pts.length && Math.hypot(q[0] - pts[pts.length - 1][0], q[1] - pts[pts.length - 1][1]) < 1e-4) return;
+    pts.push(q); S.m.next = null;
+    const a = pts[pts.length - 2], mid = a && [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2];
+    if (pts.length >= 2 && onAnyEdge(q) && !onAnyEdge(mid)) finishDraw(); else render(); return; }  // touching an edge, not running along it
+  if (S.mode === "split") { if (S.sel.length !== 1) { const r = hits.find(x => x.dataset && x.dataset.room); if (r) S.sel = [r.dataset.room]; return; }
+    S.m.pts.push(S.m.pts.length ? ortho(S.m.pts[0], m) : [r3(m[0]), r3(m[1])]);
+    if (S.m.pts.length === 2) { const [a, b] = S.m.pts; S.mode = null; step([{op: "split", room: S.sel[0], line: [a, b]}], en("why.cut")); S.sel = []; }
+    return; }
+  const r = hits.find(x => x.dataset && x.dataset.room); if (r) toggle(S.sel, r.dataset.room); else S.sel = [];
+}
+function toggle(list, v) { const i = list.indexOf(v); if (i >= 0) list.splice(i, 1); else list.push(v); }
+svg.addEventListener("wheel", onPlan(e => { e.preventDefault(); const [x, y] = svgPoint(e), f = e.deltaY > 0 ? 1.15 : 1 / 1.15, v = S.view[S.level];
+  S.view[S.level] = [x - (x - v[0]) * f, y - (y - v[1]) * f, v[2] * f, v[3] * f]; render(); }), {passive: false});
+const zc = f => { const v = S.view[S.level], cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2; S.view[S.level] = [cx - v[2] * f / 2, cy - v[3] * f / 2, v[2] * f, v[3] * f]; render(); };
+$("zin").onclick = later(() => zc(1 / 1.3)); $("zout").onclick = later(() => zc(1.3)); $("zfit").onclick = later(fit);
+
+// ---------- actions
+function startDraw(from) { const l = cur(); if (closedOutline()) return flashLock(); if (l.approved) return toast(tx("approved.locked", {level: l.name}), true);
+  S.mode = "draw"; S.m = {pts: from ? [[...from]] : [], next: null}; S.sel = []; S.hover = null; tip(null); render(); }
+function finishDraw() { const pts = S.m.pts; S.mode = null; S.m = {};
+  if (pts.length < 2) { render(); return; }
+  const air = S.sw.airwall; step([{op: "split_path", line: pts, ...(air ? {air_wall: true} : {})}], en(air ? "why.draw.air" : "why.draw")); }
+function startMode(act) {
+  const l = cur(); if (closedOutline()) return flashLock(); if (l.approved) return toast(tx("approved.locked", {level: l.name}), true);
+  if (act === "merge") { if (S.sel.length < 2) return toast(tx("err.merge"), true);
+    const ops = [{op: "merge", rooms: [...S.sel]}]; S.sel = []; return step(ops, en("why.merge")); }
+  if (act === "align" && !S.sel.length) return toast(tx("err.align"), true);
+  if (act === "draw") return startDraw(null);
+  if (act === "assign" || act === "outdoor") { const sel = cur().rooms.filter(r => S.sel.includes(r.name));
+    const zones = sel.filter(r => r.void || r.outdoor); if (!zones.length) return toast(tx("err.zone"), true);
+    const names = zones.map(r => r.name); S.sel = [];
+    if (act === "assign") return step([{op: "assign", rooms: names}], en("why.assign"));
+    const allOut = zones.every(r => r.outdoor);
+    return step([{op: allOut ? "unmark_outdoor" : "mark_outdoor", rooms: names}], en(allOut ? "why.unpatio" : "why.patio")); }
+  const vsel = cur().rooms.filter(r => S.sel.includes(r.name) && r.fixed).map(r => nm(r.name));
+  if ((act === "merge" || act === "delete") && vsel.length)
+    return toast(tx(act === "merge" ? "err.vert.merge" : "err.vert.delete", {names: vsel.join(", ")}), true);
+  if (act === "delete") { if (!S.sel.length) return toast(tx("err.delete"), true);
+    const ops = [{op: "delete", rooms: [...S.sel]}]; S.sel = []; return step(ops, en("why.delete")); }
+  if (act === "comment") { if (!$("why").value.trim()) return toast(tx("err.comment"), true);
+    return step([], ""); }
+  if (act === "envcopy" || act === "envalign") { const b = neighbour("below");
+    if (!b) return toast(tx("err.nobelow", {level: l.name}), true);
+    if (act === "envcopy") { if (!confirm(tx("ask.envcopy", {level: l.name, from: b.name}))) return;
+      return step([{op: "copy_envelope", from: b.name}], en("why.envcopy", {from: b.name})); }
+    return step([{op: "align_envelope", to: b.name, tol: 0.5}], en("why.envalign", {to: b.name})); }
+  if (act === "notch") { S.envEdit = true; syncToggles(); S.mode = "notch"; S.m = {}; return render(); }
+  if (act === "jog") { S.mode = "jog"; S.m = {}; S.sel = []; return render(); }
+  if (act === "splitlift" || act === "vertlevels") { const v = l.rooms.filter(r => S.sel.includes(r.name) && r.fixed);
+    if (v.length !== 1) return toast(tx("err.selvert", {act: tx("act." + act)}), true);
+    return startStack(act, v[0]); }
+  if (act === "addvert") { S.mode = "addvert"; S.m = {pts: []}; return render(); }
+  if (act === "delvert") { const v = l.rooms.filter(r => S.sel.includes(r.name) && r.fixed);
+    if (v.length !== 1) return toast(tx("err.selvert", {act: tx("act.delvert")}), true);
+    const stack = ST.levels.filter(o => o.rooms.some(z => z.fixed && iouRect(z.polygon, v[0].polygon) >= 0.9)).map(o => o.name);
+    const ans = prompt(tx("ask.delvert", {name: nm(v[0].name), level: l.name, stack: stack.join(", ")}), l.name);
+    if (ans === null) return; S.sel = [];
+    return step([{op: "remove_vertical", room: v[0].name, levels: ans.split(",").map(s => s.trim()).filter(Boolean)}], en("why.delvert", {name: short(v[0].name)})); }
+  const vis = visibleOverlays(), side = vis.length === 1 ? vis[0].side : neighbour("above") ? "above" : "below";
+  if (["stack", "align", "strips"].includes(act) && !neighbour(side)) return toast(tx("err.noother"), true);
+  S.mode = act; S.m = {src: [], pts: [], side};
+  if (["stack", "align", "strips"].includes(act)) S.show[side] = true;
+  if (act === "split" && S.sel.length > 1) S.sel = [S.sel[0]];
+  render();
+}
+function sidePicker() { return `<div class="row"><label>${tx("side")}</label> ${["above", "below"].filter(sd => neighbour(sd)).map(sd =>
+  `<label class="toggle ${S.m.side === sd ? "on" : ""}"><input type="radio" name="side" value="${sd}" ${S.m.side === sd ? "checked" : ""}><span class="sw ${sd === "below" ? "below" : ""}"></span>${tx("side." + sd)} (${neighbour(sd).name})</label>`).join(" ")}</div>`; }
+function composeBody() {
+  if (S.mode === "align") return sidePicker() + `<div class="row">Rooms: ${chips(S.sel)}</div><div class="row"><label>${tx("tol")}</label> <input type="number" id="tol" step="0.05" value="0.3"></div>`;
+  if (S.mode === "stack") { const on = "cur";
+    return sidePicker() + `<div class="row"><button class="btn ${S.m.step !== "replace" ? on : ""}" id="st1">${tx("st1", {level: refLevel()})}</button> ${chips(S.m.src, "ref")}</div>
+    <div class="row"><button class="btn ${S.m.step === "replace" ? on : ""}" id="st2">${tx("st2", {level: S.level})}</button> ${chips(S.sel)}</div>`; }
+  if (S.mode === "strips") return sidePicker() + `<div class="row"><label>${tx("md")}</label> <input type="number" id="md" step="0.01" value="${S.m.md ?? 0.1}">
+    <label>${tx("mc")}</label> <input type="number" id="mc" step="0.5" value="${S.m.mc ?? 2}"></div>
+    <div class="muted">${tx("strips.help", {level: refLevel()})}</div>`;
+  if (S.mode === "splitlift" || S.mode === "vertlevels") return stackBody();
+  if (S.mode === "split") return `<div class="muted">${tx(S.sel.length !== 1 ? "split.room" : "split.two")}</div>`;
+  return "";
+}
+// ---------- F2.1: the storeys of a vertical; a lift split from its stair (add_vertical / remove_vertical)
+async function startStack(act, v) { const seen = ST, at = S.level; let st; try { st = await api(`/api/stack/${encodeURIComponent(S.level)}/${encodeURIComponent(v.name)}`); } catch (e) { return toast(e.message, true); }
+  later(() => ST === seen && S.level === at ? stackOf(act, v, st) : toast(tx("later.mode"), true))({}); }
+function stackOf(act, v, st) {
+  S.mode = act; S.m = {room: v.name, poly: v.polygon, holes: v.holes || [], pts: [], rect: null, stack: st.levels, on: new Set(st.levels.filter(x => x.same).map(x => x.name))};
+  if (act === "vertlevels") return render();
+  // the same lift where another storey has it already: a vertical element inside this one
+  S.m.from = ST.levels.filter(o => o.name !== S.level).flatMap(o => o.rooms.filter(z => z.fixed && isRect(z.polygon) && insideRoom(z.polygon, v) && z.area < 0.8 * v.area).map(z => ({level: o.name, name: z.name, area: z.area, rect: bboxOf(z.polygon)})));
+  render(); }
+const isRect = p => p.length === 4 && edges(p).length === 4;
+const insideRoom = (poly, v) => { const c = [(bboxOf(poly)[0] + bboxOf(poly)[2]) / 2, (bboxOf(poly)[1] + bboxOf(poly)[3]) / 2];
+  return poly.every(q => inRoom([q[0] + Math.sign(c[0] - q[0]) * 0.002, q[1] + Math.sign(c[1] - q[1]) * 0.002], v)); };
+function chooseRect(r) { const [x0, y0, x1, y1] = r.map(r3), ring = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], M = S.m, v = cur().rooms.find(z => z.name === M.room);
+  if (!insideRoom(ring, v)) { M.pts = []; toast(tx("err.inside"), true); return render(); }
+  M.rect = [x0, y0, x1, y1]; M.pts = []; M.holds = M.stack.filter(x => lvl(x.name).rooms.some(z => z.fixed && z.area > (x1 - x0) * (y1 - y0) + 0.25 && insideRoom(ring, z))).map(x => x.name);
+  M.on = new Set(M.holds.filter(n => !M.stack.find(x => x.name === n).approved)); render(); }
+function splitliftClick(l, m, e) { if (S.m.rect) return; S.m.pts.push(snapPt(m, e.shiftKey)); if (S.m.pts.length < 2) return render();
+  const [a, b] = S.m.pts, r = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+  if ((r[2] - r[0]) * (r[3] - r[1]) < 0.25) { S.m.pts = []; toast(tx("err.small"), true); return render(); }
+  chooseRect(r); }
+function stackBody() { const M = S.m, split = S.mode === "splitlift", name = nm(M.room);
+  const boxes = names => names.map(x => { const ap = x.approved, dis = ap || !x.ok; return `<label class="toggle ${dis ? "off" : ""}" ${ap ? `title="${tx("stk.approved")}"` : ""}><input type="checkbox" name="stk" value="${x.name}" ${M.on.has(x.name) ? "checked" : ""} ${dis ? "disabled" : ""}>${x.name}${ap ? " ✓" : ""}</label>`; }).join(" ");
+  if (!split) return `<div class="muted">${tx("stk.levels", {name})}</div><div class="row">${boxes(M.stack.map(x => ({...x, ok: true})))}</div>`;
+  if (!M.rect) return `<div class="muted">${tx(M.from.length ? "stk.drawcopy" : "stk.draw", {name})}</div><div class="row">${M.from.map((f, i) => `<button class="btn" data-from="${i}">${f.level} · ${nm(f.name)} (${f.area.toFixed(1)} m²)</button>`).join(" ")}</div>`;
+  return `<div class="muted">${tx("stk.where", {w: (M.rect[2] - M.rect[0]).toFixed(2), h: (M.rect[3] - M.rect[1]).toFixed(2)})}</div><div class="row">${boxes(M.stack.filter(x => M.holds.includes(x.name)).map(x => ({...x, ok: true})))}</div>`; }
+function applyStack() { const M = S.m, on = [...M.on];
+  if (S.mode === "splitlift") { if (!M.rect) return toast(tx("err.norect"), true); if (!on.length) return toast(tx("err.nolevel"), true);
+    const lv = M.holds.filter(n => M.on.has(n)); S.mode = null; S.m = {}; S.sel = [];
+    return step([{op: "add_vertical", rect: M.rect, levels: lv, inside: true}], en("why.splitlift", {name: short(M.room)})); }
+  const was = M.stack.filter(x => x.same).map(x => x.name), add = M.stack.map(x => x.name).filter(n => M.on.has(n) && !was.includes(n)), del = was.filter(n => !M.on.has(n));
+  if (!add.length && !del.length) return toast(tx("err.nochange"), true);
+  if (add.length && M.holes.length) return toast(tx("err.hole", {name: nm(M.room)}), true);
+  const geo = isRect(M.poly) ? {rect: bboxOf(M.poly)} : {polygon: M.poly}, ops = [];
+  if (add.length) ops.push({op: "add_vertical", ...geo, levels: add}); if (del.length) ops.push({op: "remove_vertical", room: M.room, levels: del});
+  S.mode = null; S.m = {}; S.sel = []; return step(ops, en("why.vertlevels", {name: short(M.room), levels: on.join(", ") || "-"})); }
+function bindStack() { document.querySelectorAll('input[name="stk"]').forEach(x => x.onchange = () => { x.checked ? S.m.on.add(x.value) : S.m.on.delete(x.value); });
+  document.querySelectorAll("[data-from]").forEach(b => b.onclick = () => { const f = S.m.from[+b.dataset.from]; chooseRect(f.rect); }); }
+function applyCompose() { const ref = refLevel();
+  if (S.mode === "splitlift" || S.mode === "vertlevels") return applyStack();
+  if (S.mode === "stack") { if (!S.m.src.length) return toast(tx("err.copy", {level: ref}), true);
+    const vert = S.m.src.every(n => lvl(ref).rooms.find(z => z.name === n)?.fixed);  // copying a lift keeps it vertical
+    const ops = [{op: "stack", from: ref, rooms: [...S.m.src], replace: [...S.sel], ...(vert ? {vertical: true} : {})}];
+    S.mode = null; S.sel = []; return step(ops, en(vert ? "why.copyvert" : "why.copy", {level: ref})); }
+  if (S.mode === "align") { if (!S.sel.length) return toast(tx("err.align"), true); const tol = +($("tol")?.value ?? 0.3), o = {op: "align", rooms: [...S.sel], to: ref};
+    if (Math.abs(tol - 0.3) > 1e-9) o.tol = tol; S.mode = null; S.sel = []; return step([o], en("why.align", {level: ref})); }
+  if (S.mode === "strips") { const md = +($("md")?.value ?? 0.1), mc = +($("mc")?.value ?? 2);
+    S.mode = null; return step([{op: "close_strips", to: ref, max_dist: md, max_change: +(mc / 100).toFixed(4)}], en("why.strips", {level: ref})); }
+}
+$("cok").onclick = later(applyCompose); $("ccancel").onclick = later(() => { S.mode = null; S.m = {}; render(); });
+document.querySelectorAll("[data-act]").forEach(b => b.onclick = later(() => startMode(b.dataset.act)));
+async function undo() {  // approved work is not undone without asking, one step at a time
+  const p = ST.undo_protected; if (!$("dlg").hidden) return;
+  if (!p || closedOutline()) return post("/api/undo");
+  const s = ST.steps[ST.steps.length - 1], list = p.levels.join(", ");
+  const lose = s.ops.length ? p.levels.filter(n => (lvl(n) || {}).approved) : [];  // approved now: the undo takes the approval away (a note changes nothing)
+  dialog(tx("undo.title"), `<p><b>${s.seq}. ${esc(s.level)}</b> ${esc(describe(s))}</p><p>${esc(trWhy(s.why || "", 0, s.level))}</p><p>${tx("undo.what", {seq: s.seq, level: esc(s.level), levels: esc(list)})}${lose.length ? " " + tx("undo.lose", {levels: esc(lose.join(", "))}) : ""}</p><p class="muted">${tx("undo.one")}</p>`,
+    [[tx("cancel"), "", closeDialog], [tx("undo.ok"), "main", () => { closeDialog(); post("/api/undo", {confirm: p.seq}); }]], 0); }
+$("undo").onclick = later(undo); $("redo").onclick = later(() => post("/api/redo"));
+async function runCheck(forApproval) {
+  const seen = ST, at = S.level; let j; $("hint").className = "mode"; $("hint").textContent = tx("reviewing", {level: S.level});
+  try { j = await api(`/api/check/${encodeURIComponent(S.level)}`); } catch (e) { toast(e.message, true); return render(); }
+  later(() => { if (ST === seen && S.level === at) return checked(j, forApproval); toast(tx("later.check", {level: at}), true); render(); })({}); }  // another plan than the one reviewed
+function checked(j, forApproval) {  // approving: what was accepted before and did not change is not asked again
+  const shown = forApproval ? j.items.filter(i => !i.accepted) : j.items, ack = j.items.map(i => ({key: i.key, msg: i.en}));
+  S.check = {items: j.items, forApproval, level: S.level, token: j.token};
+  if (!shown.length) { $("check").classList.remove("on");
+    if (forApproval) { toast(j.items.length ? tx("check.accepted.approved", {level: S.level, n: j.items.length}) : tx("check.none.approved", {level: S.level}));
+      return approveReviewed(S.level, ack, j.token); }
+    toast(tx("check.none", {level: S.level})); return render(); }
+  const errs = shown.filter(i => i.severity === "error").length;
+  $("checktitle").textContent = tx("check.of", {level: S.level, errors: errs, warns: shown.length - errs});
+  $("checklist").innerHTML = "";
+  shown.forEach(it => { const d = document.createElement("div"); d.className = "it";
+    d.innerHTML = `<span class="sev ${it.severity}">${it.severity === "error" ? "✖" : "⚠"}</span><span>${it.msg.replace(/[<>&]/g, "")}${it.accepted ? ` (${tx("check.accepted")})` : ""}</span>`;
+    d.onclick = () => goTo(it.at); $("checklist").appendChild(d); });
+  $("apanyway").style.display = forApproval ? "" : "none";
+  $("check").classList.add("on"); goTo(shown[0].at); $("check").scrollIntoView({block: "nearest"});
+}
+function goTo(at) {  // centre the view on a place, about 6 m across, and ring it
+  const l = cur(), [px, py] = toPt(l, at), w = 6 / l.k, h = w * svg.clientHeight / svg.clientWidth;
+  S.view[S.level] = [px - w / 2, py - h / 2, w, h]; S.markAt = at; render();
+}
+$("approve").onclick = later(() => cur().approved ? post("/api/approve", {level: S.level, approved: false}) : runCheck(true));
+$("review").onclick = later(() => runCheck(false));
+$("apanyway").onclick = later(() => { const items = (S.check || {}).items || []; $("check").classList.remove("on"); S.markAt = null;
+  const lv = (S.check || {}).level || S.level;  // the storey that was reviewed, even if the tab changed meanwhile
+  if (lv !== S.level) toast(tx("check.other", {level: lv, here: S.level}));
+  approveReviewed(lv, items.map(i => ({key: i.key, msg: i.en})), (S.check || {}).token); });
+function approveReviewed(lv, ack, token) {  // every approval from a review sends its token: a review of another state is refused,
+  let stale = false;                        // and the storey is reviewed again
+  return edit(async () => { try { return await api("/api/approve", {level: lv, approved: true, ack, token}); }
+    catch (e) { stale = e.stale; throw e; } }, true).then(() => { if (stale && lv === S.level) runCheck(true); }); }
+$("checkclose").onclick = () => { $("check").classList.remove("on"); S.markAt = null; render(); };
+$("export").onclick = later(() => edit(async () => { const j = await api("/api/export", {}), x = j.export;
+  const lv = Object.entries(x.levels).map(([k, v]) => tx("export.level", {level: k, n: v.session, approved: v.approved, same: tx(v.ok ? "export.same" : "export.diff")})).join("\n");
+  toast(`${tx("export.done")}\n${x.feedback}\n${x.report}\n${lv}`); return j; }));
+document.addEventListener("keydown", e => { const t = e.target;  // shortcuts work unless typing text (a checkbox keeps focus after a click)
+  if (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && ["text", "number", "search"].includes(t.type))) return;
+  if (S.preview) { if (/^[np]$/i.test(e.key)) document.querySelector("#p3 iframe").contentWindow.dispatchEvent(new KeyboardEvent("keydown", {key: e.key})); return; }
+  if (!$("dlg").hidden) { if (e.key === "Escape" && !dlgBusy) closeDialog(); return; }
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ctrl && "zy".includes(k)) { e.preventDefault(); if (e.repeat) return; }  // a key held down is one
+  if (k === "escape") { if (LATER.length) dropLater(); } else if (["delete", "supr"].includes(k) && e.repeat) return;
+  if (k === "l" || ["delete", "supr"].includes(k) || S.mode === "draw" && ["enter", "backspace"].includes(k)) e.preventDefault();
+  if (k === "escape") shortcut(e); else if (ctrl && "zy".includes(k) || ["l", "m", "delete", "supr"].includes(k) || (S.mode === "draw" || LATER.length) && ["enter", "backspace"].includes(k)) later(shortcut)(e); });
+function shortcut(e) { const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && e.key.toLowerCase() === "z") { if (e.shiftKey) post("/api/redo"); else undo(); }
+  else if (ctrl && e.key.toLowerCase() === "y") post("/api/redo");
+  else if ((e.key === "l" || e.key === "L") && !S.mode) { e.preventDefault(); startDraw(S.vtx); }
+  else if (e.key === "Enter" && S.mode === "draw") { e.preventDefault(); finishDraw(); }
+  else if (e.key === "Backspace" && S.mode === "draw") { e.preventDefault(); S.m.pts.pop(); render(); }
+  else if ((e.key === "Delete" || e.key === "Supr") && S.hover && S.hover.at && (S.hover.kind === "vertex" || S.hover.kind === "corner") && (S.hover.env || (S.vertEdit && (cur().rooms.find(z => z.name === S.hover.room) || {}).fixed)) && !S.mode) {
+    e.preventDefault(); const h = S.hover; step([{op: "delete_vertex", target: h.env ? "envelope" : h.room, at: h.at, ...(!h.env && S.sw.onlyhere ? {only_here: true} : {})}], ring(h.env, "why.vdel")); }
+  else if ((e.key === "Delete" || e.key === "Supr") && S.sel.length && !S.mode) { e.preventDefault(); startMode("delete"); }
+  else if ((e.key === "m" || e.key === "M") && !S.mode) { e.preventDefault(); setMeasure(!S.meas); }
+  else if (e.key === "Escape") { S.mode = null; S.place = null; S.m = {}; S.sel = []; if (S.meas) setMeasure(false); render(); } }
+function setMeasure(on) { S.meas = on ? {} : null; $("measure").checked = on; $("t-meas").classList.toggle("on", on); render(); }
+$("showdims").onchange = () => render();
+// a switch is taken in its turn: what waits before it was done without it
+const sw = (id, fn) => { $(id).onchange = e => { const on = e.target.checked; later(() => fn(on))(e); }; };
+[["airwall", "t-air"], ["freemove", "t-free"], ["onlyhere", "t-here"], ["showaxes"]].forEach(([id, t]) => { S.sw[id] = $(id).checked; sw(id, on => { S.sw[id] = on; if (t) $(t).classList.toggle("on", on); else render(); }); });
+["above", "below"].forEach(sd => sw(sd, on => { S.show[sd] = on; syncToggles(); render(); }));
+sw("measure", setMeasure);
+sw("vertedit", on => { S.vertEdit = on; $("t-vert").classList.toggle("on", on); S.hover = null; render(); });
+sw("linemode", on => { S.lineMode = on; $("t-line").classList.toggle("on", on); S.hover = null; render(); });
+sw("envlock", on => { S.envEdit = on; syncToggles(); S.hover = null; render(); });
+function syncToggles() { ["above", "below"].forEach(sd => { const n = neighbour(sd), t = $("t-" + sd);
+    $(sd).checked = !!(S.show[sd] && n); $(sd).disabled = !n; t.classList.toggle("off", !n); t.classList.toggle("on", !!(S.show[sd] && n));
+    $(sd + "-l").textContent = tx(sd) + (n ? ` (${n.name})` : ` ${tx("none.side")}`); });
+  $("envlock").checked = S.envEdit; $("t-env").classList.toggle("on", S.envEdit);
+  $("vertedit").checked = S.vertEdit; $("t-vert").classList.toggle("on", S.vertEdit); }
+
+// ---------- side
+function chips(list, cls) { return (list || []).length ? list.map(n => `<span class="chip ${cls || ""}">${nm(n)}</span>`).join(" ") : '<span class="muted">—</span>'; }
+function describe(s) { if (!s.ops.length) return tx("d.comment");
+  return s.ops.map(o => { switch (o.op) {
+    case "move_edge": return tx("d.move_edge", {room: nm(o.room), axis: o.axis, to: o.to});
+    case "move_corner": return tx("d.move_corner", {room: nm(o.room), to: o.to.join(", ")});
+    case "move_envelope_edge": return tx("d.move_envelope_edge", {axis: o.axis, to: o.to});
+    case "move_plate_edge": return tx("d.move_plate_edge", {plate: o.plate, axis: o.axis, to: o.to});
+    case "notch_edge": return tx("d.notch_edge", {axis: o.axis, c: o.c, to: o.to, length: (o.hi - o.lo).toFixed(2)});
+    case "move_line": return tx("d.move_line", {axis: o.axis, to: o.to});
+    case "delete": return tx("d.delete", {rooms: o.rooms.map(nm).join(", ")});
+    case "split_path": return tx(o.air_wall ? "d.air_wall" : "d.split_path", {n: o.line.length - 1});
+    case "assign": return tx("d.assign", {rooms: o.rooms.map(nm).join(", ")});
+    case "mark_outdoor": return tx("d.mark_outdoor", {rooms: o.rooms.map(nm).join(", ")});
+    case "unmark_outdoor": return tx("d.unmark_outdoor", {rooms: o.rooms.map(nm).join(", ")});
+    case "move_envelope_corner": return tx("d.move_envelope_corner", {to: o.to.join(", ")});
+    case "merge": return tx("d.merge", {rooms: o.rooms.map(nm).join(" + ")});
+    case "split": return tx("d.split", {room: nm(o.room)});
+    case "stack": return tx("d.stack", {from: o.from, rooms: o.rooms.map(nm).join(", ")});
+    case "align": return tx("d.align", {rooms: o.rooms.map(nm).join(", "), to: o.to});
+    case "close_strips": return tx("d.close_strips", {to: o.to, dist: o.max_dist, change: (o.max_change * 100).toFixed(1)});
+    default: return T["d." + o.op] ? tx("d." + o.op, {target: nm(o.target || o.room || ""), levels: (o.levels || []).join(", "), from: o.from || o.to || ""}) : o.op; } }).join("; "); }
+function hint() { const l = cur();
+  if (closedOutline() || l.approved) return tx("hint.look");
+  if (S.mode === "stack") return S.m.step === "replace" ? tx("hint.stack2", {level: S.level}) :
+    tx("hint.stack1", {level: refLevel()});
+  if (S.mode === "align") return tx("hint.align", {level: S.level, ref: refLevel()});
+  if (S.mode === "draw") return (S.m.pts || []).length ? tx("hint.draw") :
+    tx("hint.draw0");
+  if (S.mode === "split") return tx(S.sel.length !== 1 ? "split.room" : "hint.split");
+  if (S.mode === "strips") return tx("hint.strips");
+  if (S.mode === "splitlift") return tx(S.m.rect ? "hint.lift2" : "hint.lift");
+  if (S.mode === "vertlevels") return tx("hint.levels");
+  if (S.mode === "notch" || S.mode === "jog") return !S.m.e ? tx(S.mode === "jog" ? "hint.jog.room" : "hint.jog.env") : S.m.b == null ? tx("hint.jog.end") : tx("hint.jog.depth");
+  if (S.mode === "addvert") return (S.m.pts || []).length ? tx("hint.add2") : tx("hint.add1");
+  return (S.envEdit ? tx("hint.env") : "") +
+    (S.vertEdit ? tx("hint.vert") : "") +
+    (S.lineMode ? tx("hint.line") : "") +
+    tx("hint"); }
+function renderSide() {
+  const l = cur();
+  const voids = l.rooms.filter(r => r.void), va = voids.reduce((a, r) => a + r.area, 0);
+  $("hint").textContent = `${l.name} · ${ST.stage === "outline" ? "" : (v => tx(v ? "hint.rooms_v" : "hint.rooms", {n: l.rooms.filter(r => !r.fixed && !r.void && !r.outdoor).length, v}))(l.rooms.filter(r => r.fixed && !r.void).length) + " · "}` + (voids.length ? tx("hint.void", {area: va.toFixed(1)}) : "") + hint();
+  $("hint").className = S.mode || S.meas ? "mode" : voids.length ? "warn" : "";
+  $("selchips").innerHTML = chips(S.sel);
+  const comp = ["stack", "strips", "split", "align", "splitlift", "vertlevels"].includes(S.mode), shown = $("compose").classList.contains("on");
+  $("compose").classList.toggle("on", comp);
+  $("ctitle").textContent = !comp ? "" : ["splitlift", "vertlevels"].includes(S.mode) ? tx("act." + S.mode) : tx("c." + S.mode, {level: refLevel()});
+  if (S.mode) { $("cbody").innerHTML = composeBody(); $("cok").style.display = S.mode === "split" || S.mode === "splitlift" && !S.m.rect ? "none" : ""; bindStack();
+    document.querySelectorAll('input[name="side"]').forEach(x => x.onchange = () => { S.m.side = x.value; S.m.src = []; S.show[x.value] = true; syncToggles(); render(); });
+    const b1 = $("st1"), b2 = $("st2"); if (b1) b1.onclick = () => { S.m.step = "src"; render(); }; if (b2) b2.onclick = () => { S.m.step = "replace"; render(); }; }
+  if (comp && !shown) $("compose").scrollIntoView({block: "nearest"});
+  $("undo").disabled = !ST.can_undo || closedOutline(); $("redo").disabled = !ST.can_redo || closedOutline();
+  const ap = $("approve"); ap.textContent = tx(l.approved ? "reopen" : "approve"); ap.classList.toggle("on", l.approved); ap.classList.toggle("primary", !l.approved); ap.disabled = closedOutline();
+  const box = $("steps"); box.innerHTML = ST.steps.length ? "" : `<div class="muted">${tx("steps.none")}</div>`;
+  [...ST.steps].reverse().forEach(s => { const dv = document.createElement("div"); dv.className = "step";
+    dv.innerHTML = `<b>${s.seq}. ${s.level}</b> ${describe(s)}<div class="why">${trWhy(s.why || "", 0, s.level).replace(/[<>&]/g, "")}</div>`;
+    dv.onclick = () => { if (s.level !== S.level) { S.level = s.level; S.sel = []; $("check").classList.remove("on"); drawTabs(); render(); } }; box.appendChild(dv); });
+  renderStages(); showLock(); showLoading();
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("ap", lvl(b.textContent.replace(" ✓", ""))?.approved));
+}
+function drawTabs() { $("tabs").innerHTML = ""; ST.levels.forEach(l => { const b = document.createElement("button"); b.textContent = l.name;
+  b.className = l.name === S.level ? "on" : ""; b.onclick = () => { S.level = l.name; S.sel = []; S.mode = null; $("check").classList.remove("on"); drawTabs(); render(); }; $("tabs").appendChild(b); });
+  const on = document.querySelector("#tabs .on"); if (on) on.scrollIntoView({block: "nearest", inline: "nearest"});
+  syncToggles(); }
+function enterStage() {  // what each stage starts with
+  const o = ST.stage === "outline"; document.body.dataset.stage = ST.stage;  // which tools show: board_app.css
+  document.title = tx(o ? "title.outline" : "title.rooms"); document.querySelector("header h1").textContent = tx(o ? "h1.outline" : "h1.rooms");
+  S.envEdit = S.vertEdit = o; $("showdims").checked = o; S.sw.showaxes = $("showaxes").checked = false; S.show.above = o; if (S.level) syncToggles(); $("help").style.display = o ? "" : "none";
+  $("meta").textContent = `${ST.stages ? tx(o ? "for.outline" : "for.rooms") + " · " : ""}${ST.project} · ${tx("session", {date: ST.created})}`; $("meta").title = $("meta").textContent;
+  loadAxes(); followLoading(); }
+(async () => {
+  S.stage = new URLSearchParams(location.search).get("stage");
+  try { ST = await api("/api/state"); } catch (e) { S.stage = null; ST = await api("/api/state"); }  // the rooms are not open yet
+  S.stage = ST.stages ? ST.stage : null;
+  window.addEventListener("hashchange", () => location.reload());
+  const want = decodeURIComponent(location.hash.slice(1));  // #N01 opens that storey
+  S.level = (ST.levels.find(l => l.name === want) || ST.levels[0]).name;
+  enterStage(); drawTabs(); render(); showFail.ready = true;
+  if (ST.stages && ST.stages.recovered) S.notice = () => ({notice: true, text: ST.stages.recovered}), render();
+  if (ST.stages && ST.stages.busy) watchJob();
+  else if (ST.stages && new URLSearchParams(location.search).get("view") === "3d") showPreview(true); })();
+window.addEventListener("resize", render);
+</script>
+<script>/*board_stages.js*/</script>
+</body>
+</html>

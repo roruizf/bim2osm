@@ -1,0 +1,87 @@
+site_name: bim2osm
+site_description: From a building's IFC model to an EnergyPlus-clean OpenStudio geometry model, with every human decision recorded.
+site_author: Roberto Ruiz Flores
+site_url: https://roruizf.github.io/bim2osm/
+repo_url: https://github.com/roruizf/bim2osm
+repo_name: roruizf/bim2osm
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+hooks:
+  - mkdocs_hooks.py
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+    - navigation.instant
+    - navigation.tracking
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  font: false
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+copyright: Code AGPL-3.0-or-later · documentation CC BY 4.0 · © 2026 Roberto Ruiz Flores
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - toc:
+      permalink: true
+      title: On this page
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Home: index.md
+  - Get started:
+      - getting-started/installation.md
+      - getting-started/quickstart.md
+  - How it works:
+      - guide/how-it-works.md
+      - Worked example: guide/walkthrough.md
+      - guide/project-folder.md
+      - guide/agent-skill.md
+  - Modeller manual:
+      - About the manual: manual/README.md
+      - manual/01-overview.md
+      - manual/02-phase1-open_project.md
+      - manual/03-phase2-read_building.md
+      - manual/04-phase3-outlines_verticals.md
+      - manual/05-phase4-rooms.md
+      - manual/06-phase5-openings_shading_zones.md
+      - manual/07-phase6-model.md
+  - Reference:
+      - reference/cli.md
+      - Command guide: USAGE.md
+      - reference/glossary.md
+      - reference/troubleshooting.md
+  - Project:
+      - reference/roadmap.md
+      - reference/contributing.md
+      - reference/changelog.md

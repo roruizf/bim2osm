@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 640 712" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+<title id="architecture-title">From documents to a checked model</title>
+<desc id="architecture-desc">Any source is normalised into a plan per storey (A), redrawn as a zero-thickness energy schema (B) where every human correction happens, compiled deterministically into an OpenStudio model (C) and audited.</desc>
+<defs>
+<marker id="architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#55555A"/></marker>
+<marker id="architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9A6A1E"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<!-- connectors -->
+<line x1="240" y1="96" x2="240" y2="134" stroke="#55555A" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
+<line x1="240" y1="192" x2="240" y2="230" stroke="#55555A" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
+<line x1="240" y1="288" x2="240" y2="342" stroke="#55555A" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
+<line x1="240" y1="400" x2="240" y2="438" stroke="#55555A" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
+<line x1="240" y1="496" x2="240" y2="534" stroke="#55555A" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
+<line x1="448" y1="260" x2="386" y2="260" stroke="#9A6A1E" stroke-width="1.2" marker-end="url(#architecture-arrow-accent)"/>
+<path d="M96,564 H52 Q44,564 44,556 V268 Q44,260 52,260 H94" fill="none" stroke="#55555A" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#architecture-arrow)"/>
+<line x1="240" y1="592" x2="240" y2="638" stroke="#55555A" stroke-width="1.2" marker-end="url(#architecture-arrow)"/>
+<!-- nodes -->
+<rect x="96" y="40" width="288" height="56" rx="4" fill="#ffffff"/>
+<rect x="96" y="40" width="288" height="56" rx="4" fill="#EFEFEC" stroke="#55555A" stroke-width="1.2"/>
+<text x="240.0" y="66" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Project documents</text>
+<text x="240.0" y="84" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">IFC · weather (PDF, DWG: roadmap)</text>
+<rect x="96" y="136" width="288" height="56" rx="4" fill="#ffffff"/>
+<rect x="96" y="136" width="288" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<rect x="104" y="144" width="59" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="133.5" y="156" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#55555A">PHASE 2</text>
+<text x="240.0" y="168" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Normalised plan</text>
+<text x="240.0" y="186" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">metres · common frame · north</text>
+<rect x="96" y="232" width="288" height="56" rx="4" fill="#ffffff"/>
+<rect x="96" y="232" width="288" height="56" rx="4" fill="#F7F1E6" stroke="#9A6A1E" stroke-width="1.4"/>
+<rect x="104" y="240" width="80" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="144.0" y="252" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#9A6A1E">PHASES 3–5</text>
+<text x="240.0" y="264" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Energy schema</text>
+<text x="240.0" y="282" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">zero-thickness walls · DXF/storey</text>
+<rect x="96" y="344" width="288" height="56" rx="4" fill="#ffffff"/>
+<rect x="96" y="344" width="288" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<rect x="104" y="352" width="80" height="16" rx="2" fill="#ffffff" stroke="#E7E7E3"/><text x="144.0" y="364" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#55555A">PHASES 5–6</text>
+<text x="240.0" y="376" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Compiler</text>
+<text x="240.0" y="394" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">deterministic · Dragonfly → OSM</text>
+<rect x="96" y="440" width="288" height="56" rx="4" fill="#ffffff"/>
+<rect x="96" y="440" width="288" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="240.0" y="466" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">OpenStudio model</text>
+<text x="240.0" y="484" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">.osm · generic constructions</text>
+<rect x="96" y="536" width="288" height="56" rx="4" fill="#ffffff"/>
+<rect x="96" y="536" width="288" height="56" rx="4" fill="#FAFAFA" stroke="#2A2A2D" stroke-width="1.2"/>
+<text x="240.0" y="562" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Audit G1–G11</text>
+<text x="240.0" y="580" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">EnergyPlus · closure · adjacency</text>
+<rect x="448" y="232" width="168" height="56" rx="28" fill="#ffffff"/>
+<rect x="448" y="232" width="168" height="56" rx="28" fill="#EFEFEC" stroke="#55555A" stroke-width="1.2"/>
+<text x="532.0" y="258" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Modeller</text>
+<text x="532.0" y="276" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">editor · phases 3–4</text>
+<rect x="56" y="640" width="368" height="56" rx="28" fill="#ffffff"/>
+<rect x="56" y="640" width="368" height="56" rx="28" fill="#EFEFEC" stroke="#55555A" stroke-width="1.2"/>
+<text x="240.0" y="666" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Delivered package</text>
+<text x="240.0" y="684" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" fill="#55555A">OSM · sheets · Excel · report · 3D viewer</text>
+<text x="448" y="216" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#9A6A1E">FIX GEOMETRY HERE,</text>
+<text x="448" y="228" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#9A6A1E">NEVER IN THE OSM</text>
+<!-- labels -->
+<rect x="242" y="108" width="54" height="16" fill="#ffffff"/><text x="248" y="120" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#55555A">INGEST</text>
+<rect x="242" y="204" width="54" height="16" fill="#ffffff"/><text x="248" y="216" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#55555A">SCHEMA</text>
+<rect x="242" y="312" width="61" height="16" fill="#ffffff"/><text x="248" y="324" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#55555A">COMPILE</text>
+<rect x="384" y="240" width="47" height="16" fill="#ffffff"/><text x="408" y="252" text-anchor="middle" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#55555A">EDITS</text>
+<rect x="46" y="404" width="40" height="16" fill="#ffffff"/><text x="52" y="416" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#55555A">FAIL</text>
+<rect x="242" y="608" width="40" height="16" fill="#ffffff"/><text x="248" y="620" text-anchor="start" font-family="IBM Plex Mono, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#55555A">PASS</text>
+</svg>

@@ -1,0 +1,17 @@
+data/
+.venv/
+__pycache__/
+*.pyc
+run/
+.obsidian/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+site/
+.venv-docs/
+test-results/
+playwright-report/

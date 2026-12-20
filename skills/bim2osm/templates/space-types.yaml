@@ -1,0 +1,13 @@
+# Fixed list of candidate space types. Use only these names in programme.csv `candidate_type`. Each one is a future space
+# type: rooms with the same schedules and loads share it, whatever their names. Storage = stores, cleaning, utility and
+# bicycle rooms. Technical = plant, electrical rooms and the shafts that stay rooms. Toilet includes accessible WCs with
+# a shower; Shower room has no WC. Break room = staff recreation, coffee, kitchenette. Retail = a commercial unit.
+# Pick the use group(s) of the building plus the common group. A new name needs a D- with why.
+common: [Circulation, Stair, Lift, Toilet, Storage, Technical, Parking, Roof space, Plenum, Covered exterior]
+residential: [Living-dining-kitchen, Kitchen, Living, Bedroom, Bathroom, Laundry, Closet, Hall]
+health: [Consult room, Treatment room, Group room, Waiting-reception, Office, Staff room, Clean utility, Dirty utility]
+office: [Open office, Enclosed office, Meeting room, Auditorium, Break room, Lobby, Vestibule, Reception, Copy-print, Server room]
+shared services: [Dining, Kitchen, Cold store, Gym, Locker room, Shower room, Sauna, Retail]   # in any building
+education: [Classroom, Laboratory, Library, Staff room, Office]
+retail: [Sales floor, Back of house, Fitting room, Office]
+industrial: [Warehouse, Cold store, Production, Loading dock, Office]

@@ -1,0 +1,9 @@
+# 98-log/state.yaml, written by bim2osm (deliver, approve); the agent reads it, never edits it by hand.
+project: ""
+layout: 2
+gates: {}            # phase-1 … phase-6 -> {phase: "Phase 5 · Define openings, shading and zones", date,
+                     #   disposition: approved|approved-with-corrections|rework-required, revision: rev-<k>,
+                     #   hashes: {file: sha256} (every delivered file), feedback: <phase folder>/revisions/rev-<k>/feedback.yaml,
+                     #   feedback_3d: …/feedback-3d.yaml (phases 5-6), via: "editor: …" (phases 3-4 closed in the editor)}
+stale: []            # phase-<n> approved but outdated by a later change to an earlier phase
+delivered: {}        # phase-<n>/rev-<k> -> {date}
